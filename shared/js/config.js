@@ -6,7 +6,7 @@ const CONFIG = {
   DEMO: {
     inscriptionFilleulInf: false,
     inscriptionFilleulTr: true,
-    inscriptionParrainInf: true,
+    inscriptionParrainInf: false,
     inscriptionParrainTr: false,
     connexion: false,
     profil: false,
