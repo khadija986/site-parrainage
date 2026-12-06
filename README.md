@@ -5,18 +5,18 @@
 Tirage au sort en direct qui associe chaque filleul à un parrain du même département (INF ou TR), avec photos et suspense.
 Cahier des charges complet : [docs/cahier-des-charges.pdf](docs/cahier-des-charges.pdf).
 
-> État actuel : **partie 1 terminée (HTML / CSS / JS statiques)**. Aucune page n'est encore reliée à PHP ni à la base de données.
+Les parcours participant et administrateur utilisent PHP et MariaDB. Le compte administrateur et les participants fictifs servent aux essais locaux.
 
 ## Structure
 
-Un dossier par page, avec `index.html` (donc des URL propres : `/connexion/`, `/profil/`…), `css/` et `js/`. Les 4 inscriptions ont deux pages : `accueil/index.html` et `inscription/index.html`. Le style et les scripts communs sont dans `shared/`.
+Un dossier par page, avec `index.php` ou `index.html`, `css/` et `js/`. Les quatre inscriptions ont deux pages, `accueil/index.php` et `inscription/index.php`, accessibles avec le code de la classe. Le style et les scripts communs sont dans `shared/`.
 
 | Dossier | Page | Design |
 |---|---|---|
 | `inscription-filleul-inf-inf/`, `inscription-filleul-inf-tr/` | Accueil + inscription filleul (option INF / TR) | public |
 | `inscription-parrain-inf-inf/`, `inscription-parrain-inf-tr/` | Accueil + inscription parrain ou marraine (option INF / TR) | public |
 | `connexion/` | Connexion (téléphone + mot de passe) | public |
-| `mot-de-passe-oublie/` | Ouvre WhatsApp vers l'admin avec un message pré-rempli | public |
+| `mot-de-passe-oublie/` | Enregistre une demande et ouvre WhatsApp si le numéro de l’administration est configuré | public |
 | `espace/` | **Accueil de l'utilisateur connecté** : son parrain ou ses filleuls, photo en haut, barre de navigation en bas (Accueil / Profil / Déconnexion) | participant |
 | `profil/` | Modifier nom, prénom, téléphone, photo, mot de passe | participant |
 | `resultats/` | Tous les parrains et filleuls avec photos, CSV / impression PDF | **admin** |
@@ -32,7 +32,8 @@ Design : les pages publiques suivent le design marron/pêche (Lora + Poppins), *
 
 ### À régler avant la mise en ligne
 
-- `shared/js/config.js` : `NUMERO_ADMIN_WHATSAPP` (par défaut un numéro factice) et les endpoints PHP (vides = mode démo).
+- Renseigner le numéro WhatsApp de l’administration dans `shared/js/config.js` si le formulaire doit ouvrir une conversation.
+- Créer un vrai compte administrateur, générer quatre codes d’inscription distincts et réserver les données fictives à la base locale.
 
 ## Base de données
 
@@ -62,22 +63,18 @@ Tout est expliqué pour des personnes qui n'ont jamais fait de PHP.
 
 Fichiers PHP communs déjà fournis : `php/config/db.example.php`, `php/config/codes.example.php`, `php/includes/auth.php`, `php/dev/connecter-test.php`, `database/donnees-de-test.sql`.
 
-### Mode démo (état actuel)
-
-Les formulaires « passent » sans PHP ni base : c'est volontaire pour naviguer dans tout le site. **Remplacer ce mode démo par du vrai PHP est le travail de chaque responsable de page** (voir `docs/roadmap.md` et le README de chaque dossier).
-
 ### Lancer le site
 
 ```bash
-php -S localhost:8000      # depuis la racine du projet, puis ouvrir http://localhost:8000/
+php -S 127.0.0.1:8000      # depuis la racine du projet
 ```
 
 Ne pas ouvrir les fichiers en double-cliquant (`file://`) : voir `docs/xampp.md`.
 
 ### Points à noter
 
-- `resultats/` est une **page admin** : liste complète des familles, export CSV / PDF. Un participant ne voit, dans `espace/`, que son propre parrainage (ou « Parrainage pas encore effectué » avant le tirage). Cela remplace la page de résultats publique du cahier des charges (§6), à la demande du client. En mode démo (endpoint vide) la page affiche des données fictives.
-- Les pages d'accueil des inscriptions sont dans `accueil/index.html` (URL sans nom de fichier).
+- `resultats/` est réservé aux administrateurs. La page affiche les familles enregistrées en base et permet l’export CSV ou l’impression PDF. Dans `espace/`, chaque participant voit son parrainage une fois sa manche terminée.
+- Les pages d'accueil des inscriptions sont dans `accueil/index.php` (URL sans nom de fichier).
 - L'espace admin garde ses couleurs roses, avec une barre latérale à icônes (`shared/css/admin.css`).
 
 ## Workflow Git

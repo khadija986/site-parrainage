@@ -1,9 +1,10 @@
+<?php declare(strict_types=1); require __DIR__ . '/../../php/includes/codes-inscription.php'; exigerCodeInscription('parrain-INF', $_GET['code'] ?? null); ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Parrainage — parrain option TR</title>
+  <title>Parrainage — parrain option INF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -24,7 +25,7 @@
         <path d="M68 57c2-8 7-11 14-11s12 3 14 11a24 24 0 0 1-28 0z" fill="#ffffff"/>
       </svg>
 
-      <p class="badge">Parrain / Marraine · Option Télécoms &amp; Réseaux</p>
+      <p class="badge">Parrain / Marraine · Option Informatique</p>
       <h1>Et si tu devenais le meilleur allié d'un nouveau&nbsp;?</h1>
       <p class="intro">Tu es passé·e par là il y a un an. Aujourd'hui, c'est ton tour d'accueillir la nouvelle promo : un conseil, une astuce, un sourire.</p>
 

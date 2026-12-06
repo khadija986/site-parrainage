@@ -35,13 +35,17 @@ if ($telephone === '') {
 try {
     // 2. Les informations de l'utilisateur
     $requete = pdo()->prepare(
-        'SELECT prenom, nom, photo, role, sous_departement FROM participant WHERE telephone = :tel'
+        'SELECT prenom, nom, photo, role, sous_departement, mot_de_passe_temporaire FROM participant WHERE telephone = :tel'
     );
     $requete->execute([':tel' => $telephone]);
     $moi = $requete->fetch();
     if ($moi === false) {
         erreur(401, 'Compte introuvable. Reconnecte-toi.');
     }
+    if ((int) $moi['mot_de_passe_temporaire'] === 1) {
+        erreur(403, 'Tu dois changer ton mot de passe temporaire.');
+    }
+    unset($moi['mot_de_passe_temporaire']);
 
     // 3. Le tirage de son option est-il fait ?
     //    Oui s'il y a au moins un filleul dans l'option, et qu'aucun filleul de l'option n'est sans parrain.

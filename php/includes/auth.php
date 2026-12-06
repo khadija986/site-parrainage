@@ -1,7 +1,7 @@
 <?php
 // Contrat de session commun : chaque page ne s'appuie que sur ces deux clés.
 //   $_SESSION['participant_telephone']  -> rempli par connexion/php/connexion.php
-//   $_SESSION['admin_telephone']        -> rempli par admin-login/php/connexion.php
+//   $_SESSION['admin_telephone']        -> rempli par admin-login/index.php
 declare(strict_types=1);
 
 const PAGE_CONNEXION = '/connexion/';
@@ -32,4 +32,15 @@ function exigerAdmin(): string
         exit;
     }
     return $_SESSION['admin_telephone'];
+}
+
+function jetonSession(): string
+{
+    demarrerSession();
+    return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+}
+
+function jetonValide(mixed $jeton): bool
+{
+    return is_string($jeton) && hash_equals(jetonSession(), $jeton);
 }

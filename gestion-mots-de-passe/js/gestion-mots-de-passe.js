@@ -1,5 +1,4 @@
 // Page admin des mots de passe oubliés.
-// Démo : les demandes sont gardées dans le navigateur (localStorage). Partie 2 (PHP) : voir README.
 const API = "./api.php";
 const ALPHABET_MDP =
   "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -32,7 +31,7 @@ async function appelerAPI(action, donnees = null) {
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(donnees)
+        body: JSON.stringify({ ...donnees, csrf: document.querySelector(".form-deconnexion [name=csrf]").value })
       }
     : {};
   const reponse = await fetch(

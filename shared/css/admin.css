@@ -16,15 +16,15 @@ button, input, select { font-family: inherit; }
 .sidebar .marque { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; font-weight: 700; font-size: 1.25rem; letter-spacing: 0.5px; }
 .sidebar .marque svg { width: 26px; height: 26px; }
 .sidebar nav { display: flex; flex-direction: column; gap: 4px; }
-.sidebar nav a {
+.sidebar nav :is(a, button) {
   display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px;
   color: #440814; font-size: 0.95rem; font-weight: 500; text-decoration: none;
   transition: background 0.2s ease;
 }
-.sidebar nav a svg { width: 20px; height: 20px; flex: none; }
-.sidebar nav a:hover { background: #FFBCCD; }
+.sidebar nav :is(a, button) svg { width: 20px; height: 20px; flex: none; }
+.sidebar nav :is(a, button):hover { background: #FFBCCD; }
 .sidebar nav a[aria-current="page"] { background: #FFE9EF; font-weight: 700; box-shadow: 0 2px 8px rgba(68, 8, 20, 0.15); }
-.sidebar nav a:focus-visible { outline: 3px solid #440814; outline-offset: 2px; }
+.sidebar nav :is(a, button):focus-visible { outline: 3px solid #440814; outline-offset: 2px; }
 .sidebar .bas { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(68, 8, 20, 0.25); }
 
 /* ---------- Barre du haut (mobile) ---------- */
@@ -53,3 +53,6 @@ button, input, select { font-family: inherit; }
   body.menu-ouvert .fond-menu { display: block; position: fixed; inset: 0; z-index: 950; background: rgba(68, 8, 20, 0.5); }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+
+.form-deconnexion { margin: 0; display: flex; }
+.form-deconnexion button { width: 100%; border: 0; background: transparent; box-shadow: none; text-align: left; cursor: pointer; }

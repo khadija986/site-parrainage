@@ -231,7 +231,8 @@ function activerOutils(actif) {
 async function chargerDonnees() {
   // Priorité aux données envoyées directement par PHP.
   if (typeof window.resultatsParrainage !== "undefined") {
-    return organiserResultats(window.resultatsParrainage);
+    const { lignes, termine } = window.resultatsParrainage;
+    return { ...organiserResultats(lignes), termine };
   }
 
   // Possibilité de garder un endpoint si ton projet en utilise déjà un.

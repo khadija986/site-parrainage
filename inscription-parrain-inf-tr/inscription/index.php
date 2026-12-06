@@ -1,3 +1,4 @@
+<?php declare(strict_types=1); require __DIR__ . '/../../php/includes/codes-inscription.php'; exigerCodeInscription('parrain-TR', $_GET['code'] ?? null); ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>

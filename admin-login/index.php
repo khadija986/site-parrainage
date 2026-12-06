@@ -1,6 +1,7 @@
 <?php 
 declare(strict_types=1);
-session_start();
+require_once __DIR__ . '/../php/includes/auth.php';
+demarrerSession();
 
 $erreur= '';
 
@@ -8,7 +9,7 @@ require_once __DIR__ . '/../php/config/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
-$telephone = trim($_POST['telephone'] ?? '');
+$telephone = preg_replace('/^(?:\+221|221)(?=\d{9}$)/', '', preg_replace('/[\s.-]/', '', (string) ($_POST['telephone'] ?? '')));
 $motDePasse = $_POST['password'] ?? '';
 
 if ($telephone === '' || $motDePasse === '') {
@@ -34,7 +35,7 @@ try {
     } else{
         session_regenerate_id(true);
         $_SESSION['admin_telephone'] = $admin['telephone'];
-        header('Location: ../resultats/index.php');
+        header('Location: ../resultats/');
         exit;
     }
 
@@ -59,7 +60,7 @@ try {
 </head>
 <body>
     <h1 id="h1_login">Welcome back to the admin space!</h1>
-    <form action="login.php" method="post">
+    <form action="./" method="post">
         <?php if($erreur !== ''): ?>
             <p class="message-erreur" role="alert">
                 <?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?>

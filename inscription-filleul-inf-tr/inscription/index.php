@@ -1,9 +1,10 @@
+<?php declare(strict_types=1); require __DIR__ . '/../../php/includes/codes-inscription.php'; exigerCodeInscription('filleul-TR', $_GET['code'] ?? null); ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inscription filleul option INF</title>
+  <title>Inscription filleul option TR</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,7 +20,7 @@
       Retour
     </a>
 
-    <p class="badge">Filleul · Option Informatique</p>
+    <p class="badge">Filleul · Option Télécoms &amp; Réseaux</p>
     <h1>Bienvenue dans la famille</h1>
     <p class="intro">Quelques infos, et ton parrain ou ta marraine t'attend.</p>
 

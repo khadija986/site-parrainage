@@ -21,6 +21,10 @@ function donneesDemo() {
 async function chargerDonnees() {
   if (CONFIG.DEMO.espace || CONFIG.ESPACE_ENDPOINT === "") return donneesDemo();
   const reponse = await fetch(CONFIG.ESPACE_ENDPOINT, { credentials: "same-origin" });
+  if (reponse.status === 403) {
+    window.location.replace("../profil/?mdp_temporaire=1");
+    return null;
+  }
   if (!reponse.ok) throw new Error("HTTP " + reponse.status);
   return reponse.json();
 }
@@ -87,6 +91,7 @@ function afficher(donnees) {
 async function demarrer() {
   try {
     const donnees = await chargerDonnees();
+    if (!donnees) return;
     remplirAvatar(donnees);
     afficher(donnees);
   } catch (erreur) {

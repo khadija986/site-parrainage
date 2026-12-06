@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 
-session_start();
+require_once __DIR__ . '/../php/includes/auth.php';
+demarrerSession();
 header('Content-Type: application/json; charset=utf-8');
 
 if (empty($_SESSION['admin_telephone'])) {
@@ -52,12 +53,15 @@ try {
     if (!is_array($donnees)) {
         repondre(['ok' => false, 'message' => 'Données invalides.'], 400);
     }
+    if (!jetonValide($donnees['csrf'] ?? null)) {
+        repondre(['ok' => false, 'message' => 'Recharge la page avant de réessayer.'], 403);
+    }
 
     if ($action === 'ajouter') {
         $telephone = trim((string) ($donnees['telephone'] ?? ''));
-        $normalise = preg_replace('/[\s.-]+/', '', $telephone);
+        $normalise = preg_replace('/^(?:\+221|221)(?=\d{9}$)/', '', preg_replace('/[\s.-]+/', '', $telephone));
 
-        if (!$normalise || !preg_match('/^[0-9+]{8,15}$/', $normalise)) {
+        if (!preg_match('/^\d{9}$/D', $normalise)) {
             repondre(['ok' => false, 'message' => 'Numéro invalide.'], 400);
         }
 
@@ -98,7 +102,7 @@ try {
     $id = filter_var($donnees['id'] ?? null, FILTER_VALIDATE_INT);
     $motDePasse = (string) ($donnees['motDePasse'] ?? '');
 
-    if (!$id || strlen($motDePasse) < 8 || strlen($motDePasse) > 128) {
+    if (!$id || strlen($motDePasse) < 8 || strlen($motDePasse) > 30) {
         repondre(['ok' => false, 'message' => 'Demande ou mot de passe invalide.'], 400);
     }
 

@@ -1,9 +1,10 @@
+<?php declare(strict_types=1); require __DIR__ . '/../../php/includes/codes-inscription.php'; exigerCodeInscription('filleul-TR', $_GET['code'] ?? null); ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Parrainage — filleul option INF</title>
+  <title>Parrainage — filleul option TR</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -24,7 +25,7 @@
         <path d="M68 57c2-8 7-11 14-11s12 3 14 11a24 24 0 0 1-28 0z" fill="#ffffff"/>
       </svg>
 
-      <p class="badge">Filleul · Option Informatique</p>
+      <p class="badge">Filleul · Option Télécoms &amp; Réseaux</p>
       <h1>Et si ton meilleur allié t'attendait déjà&nbsp;?</h1>
       <p class="intro">Un parrain ou une marraine, c'est un conseil quand tu doutes, une astuce quand tu galères, un sourire dès le premier jour.</p>
 

@@ -1,9 +1,10 @@
+<?php declare(strict_types=1); require __DIR__ . '/../../php/includes/codes-inscription.php'; exigerCodeInscription('filleul-INF', $_GET['code'] ?? null); ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inscription parrain option INF</title>
+  <title>Inscription filleul option INF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,19 +20,14 @@
       Retour
     </a>
 
-    <p class="badge">Parrain / Marraine · Option Informatique</p>
-    <h1>À toi de guider la relève</h1>
-    <p class="intro">Quelques infos, et tes filleuls te découvriront le jour du tirage.</p>
+    <p class="badge">Filleul · Option Informatique</p>
+    <h1>Bienvenue dans la famille</h1>
+    <p class="intro">Quelques infos, et ton parrain ou ta marraine t'attend.</p>
 
     <!-- PHP : le traitement est dans le dossier php/ de cette page (voir README). Le rôle et l'option sont imposés par ce script, jamais par le formulaire. -->
     <form action="../php/inscription.php" method="POST" enctype="multipart/form-data">
 
-      <input type="hidden" name="code" id="code">      <fieldset class="choix">
-        <legend>Tu es</legend>
-        <label><input type="radio" name="role" value="parrain" checked>Parrain</label>
-        <label><input type="radio" name="role" value="marraine">Marraine</label>
-      </fieldset>
-
+      <input type="hidden" name="code" id="code">
       <div class="ligne">
         <div class="champ">
           <label class="etiquette" for="prenom">Prénom</label>
@@ -83,7 +79,7 @@
         </span>
         <span class="photo-texte">
           <strong id="photo-titre">Ajoute ta photo</strong>
-          <small id="photo-aide">Tes filleuls la verront le jour du tirage</small>
+          <small id="photo-aide">Pour que ton parrain ou ta marraine te reconnaisse</small>
         </span>
         <input class="cache" type="file" id="photo" name="photo" accept="image/*" required>
       </label>

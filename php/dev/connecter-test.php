@@ -6,7 +6,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../includes/auth.php';
 
-if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+if (getenv('PARRAINAGE_DEV_LOGIN') !== '1' || !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
     http_response_code(403);
     exit('Réservé au développement local.');
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Toujours renvoyer du JSON
 header('Content-Type: application/json; charset=utf-8');
 
-require __DIR__ . '/../../php/config/db.php';
+require __DIR__ . '/../php/config/db.php';
 
 // Accepter seulement les requêtes POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -36,39 +36,30 @@ if (!preg_match('/^\d{9}$/', $telephone)) {
 
 try {
     $pdo = pdo();
-
-    // 1. Vérifier si le numéro existe dans la table participant
-    $reqParticipant = $pdo->prepare('SELECT COUNT(*) FROM participant WHERE telephone = :tel');
-    $reqParticipant->execute([':tel' => $telephone]);
-    if ((int) $reqParticipant->fetchColumn() === 0) {
-        // Le numéro n'existe pas : on simule un succès pour éviter l'énumération de comptes
-        echo json_encode(['ok' => true]);
-        exit;
+    $pdo->beginTransaction();
+    $participant = $pdo->prepare('SELECT telephone FROM participant WHERE telephone = :tel FOR UPDATE');
+    $participant->execute([':tel' => $telephone]);
+    if ($participant->fetchColumn() !== false) {
+        $demandes = $pdo->prepare('SELECT
+            COUNT(CASE WHEN date_demande > NOW() - INTERVAL 1 HOUR THEN 1 END) AS recentes,
+            COUNT(CASE WHEN traitee = 0 THEN 1 END) AS en_attente
+            FROM demande_mot_de_passe WHERE telephone = :tel');
+        $demandes->execute([':tel' => $telephone]);
+        $bilan = $demandes->fetch();
+        if ((int) $bilan['recentes'] < 3 && (int) $bilan['en_attente'] === 0) {
+            $pdo->prepare('INSERT INTO demande_mot_de_passe (telephone) VALUES (:tel)')
+                ->execute([':tel' => $telephone]);
+        }
     }
-
-    // 2. Anti-abus : au plus 3 demandes par heure et par numéro
-    $reqRate = $pdo->prepare('SELECT COUNT(*) FROM demande_mot_de_passe WHERE telephone = :tel AND date_demande > NOW() - INTERVAL 1 HOUR');
-    $reqRate->execute([':tel' => $telephone]);
-    if ((int) $reqRate->fetchColumn() >= 3) {
-        echo json_encode(['ok' => true]);
-        exit;
+    $pdo->commit();
+} catch (Throwable $erreur) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
     }
-
-    // 3. Vérifier s'il n'y a pas déjà une demande non traitée (traitee = 0) pour ce numéro
-    $reqPending = $pdo->prepare('SELECT COUNT(*) FROM demande_mot_de_passe WHERE telephone = :tel AND traitee = 0');
-    $reqPending->execute([':tel' => $telephone]);
-    if ((int) $reqPending->fetchColumn() > 0) {
-        echo json_encode(['ok' => true]);
-        exit;
-    }
-
-    // 4. Insérer la demande en base
-    $reqInsert = $pdo->prepare('INSERT INTO demande_mot_de_passe (telephone) VALUES (:tel)');
-    $reqInsert->execute([':tel' => $telephone]);
-
-} catch (\Throwable $e) {
-    // Écrire l'erreur dans les logs du serveur (conformément à la consigne keepalive)
-    error_log('Erreur demande mot de passe oublié : ' . $e->getMessage());
+    error_log($erreur->getMessage());
+    http_response_code(503);
+    echo json_encode(['ok' => false]);
+    exit;
 }
 
 // Répondre toujours la même chose (code 200, ok: true)

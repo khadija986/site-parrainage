@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 
-let personnes = JSON.parse(localStorage.getItem("personnes") || "[]");
+let personnes = [];
 let modification = null;
 
 // Ouvrir le formulaire
@@ -30,7 +30,7 @@ function ouvrirForm(id = null) {
 
 // La case « plusieurs filleuls » n'a de sens que pour un parrain
 function majOptionPlusieurs() {
-    $("bloc-plusieurs").style.display = $("role").value === "Parrain" ? "flex" : "none";
+    $("bloc-plusieurs").style.display = $("role").value !== "filleul" ? "flex" : "none";
 }
 
 // Fermer le formulaire
@@ -38,54 +38,62 @@ function fermerForm() {
     $("modal").style.display = "none";
 }
 
-// Enregistrer un utilisateur
-$("formulaire").addEventListener("submit", function(e) {
-    e.preventDefault();
+const formulaire = $("formulaire");
 
-    const p = {
-        id: modification ?? Date.now(),
-        nom: $("nom").value.trim(),
-        prenom: $("prenom").value.trim(),
-        telephone: $("telephone").value.trim(),
-        role: $("role").value,
-        departement: $("departement").value,
-        accepte_plusieurs: $("role").value === "Parrain" ? $("accepte_plusieurs").checked : true
-    };
+async function requete(action, donnees) {
+    const options = donnees ? { method: "POST", body: donnees } : {};
+    if (donnees) donnees.set("csrf", formulaire.dataset.csrf);
+    const reponse = await fetch("php/api.php?action=" + action, options);
+    const resultat = await reponse.json();
+    if (!reponse.ok) throw new Error(resultat.erreur);
+    return resultat;
+}
 
-    if (!p.nom || !p.prenom || !p.telephone) {
-        alert("Remplis tous les champs !");
-        return;
-    }
-
-    if (personnes.some(x =>
-        x.telephone === p.telephone && x.id !== p.id
-    )) {
-        alert("Ce numéro existe déjà !");
-        return;
-    }
-
-    if (modification !== null) {
-        personnes = personnes.map(x => x.id === p.id ? p : x);
-    } else {
-        personnes.push(p);
-    }
-
-    sauvegarder();
-    fermerForm();
-    modification = null;
-});
-
-// Sauvegarder et actualiser
-function sauvegarder() {
-    localStorage.setItem("personnes", JSON.stringify(personnes));
+async function charger() {
+    const { participants } = await requete("lister");
+    personnes = participants.map(p => ({
+        ...p, id: p.telephone, departement: p.sous_departement,
+        accepte_plusieurs: Number(p.accepte_plusieurs) === 1
+    }));
     afficher();
 }
 
-// Supprimer un utilisateur
-function supprimer(id) {
-    if (confirm("Supprimer ce utilisateur ?")) {
-        personnes = personnes.filter(p => p.id !== id);
-        sauvegarder();
+formulaire.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const bouton = formulaire.querySelector('[type="submit"]');
+    bouton.disabled = true;
+    const donnees = new FormData();
+    for (const champ of ["nom", "prenom", "telephone", "role", "departement"]) {
+        donnees.set(champ, $(champ).value.trim());
+    }
+    donnees.set("accepte_plusieurs", $("accepte_plusieurs").checked ? "1" : "0");
+    donnees.set("ancien_telephone", modification ?? "");
+    const photo = $("photo").files[0];
+    if (photo) donnees.set("photo", photo);
+
+    try {
+        const resultat = await requete(modification === null ? "ajouter" : "modifier", donnees);
+        fermerForm();
+        if (resultat.mot_de_passe_temporaire) {
+            alert("Mot de passe temporaire à communiquer : " + resultat.mot_de_passe_temporaire);
+        }
+        await charger();
+    } catch (erreur) {
+        alert(erreur.message);
+    } finally {
+        bouton.disabled = false;
+    }
+});
+
+async function supprimer(id) {
+    if (!confirm("Supprimer ce participant ?")) return;
+    const donnees = new FormData();
+    donnees.set("ancien_telephone", id);
+    try {
+        await requete("supprimer", donnees);
+        await charger();
+    } catch (erreur) {
+        alert(erreur.message);
     }
 }
 
@@ -105,7 +113,7 @@ function afficher() {
     const recherche = $("recherche").value.toLowerCase().trim();
 
     personnes.forEach(p => {
-        const categorie = categories[p.role + "-" + p.departement];
+        const categorie = categories[(p.role === "filleul" ? "Filleul" : "Parrain") + "-" + p.departement];
         if (!categorie) return;
 
         const texte = `${p.nom} ${p.prenom} ${p.telephone}`.toLowerCase();
@@ -129,8 +137,13 @@ function afficher() {
         supprimerBtn.className = "supprimer";
         supprimerBtn.onclick = () => supprimer(p.id);
 
-        bloc.append(nom, tel);
-        if (p.role === "Parrain") {
+        const photo = document.createElement("img");
+        photo.src = "/" + (p.photo || "uploads/defaut.svg");
+        photo.alt = "";
+        photo.width = 40;
+        photo.height = 40;
+        bloc.append(photo, nom, tel);
+        if (p.role !== "filleul") {
             const plusieurs = document.createElement("p");
             plusieurs.textContent = p.accepte_plusieurs === false ? "Un seul filleul maximum" : "Peut recevoir plusieurs filleuls";
             bloc.append(plusieurs);
@@ -141,9 +154,9 @@ function afficher() {
 
     $("total").textContent = personnes.length;
     $("parrains").textContent =
-        personnes.filter(p => p.role === "Parrain").length;
+        personnes.filter(p => p.role !== "filleul").length;
     $("filleuls").textContent =
-        personnes.filter(p => p.role === "Filleul").length;
+        personnes.filter(p => p.role === "filleul").length;
 }
 
 // Recherche en direct
@@ -154,6 +167,5 @@ $("modal").addEventListener("click", e => {
     if (e.target === $("modal")) fermerForm();
 });
 
-// Initialisation
-afficher();
+charger().catch(erreur => alert(erreur.message));
 

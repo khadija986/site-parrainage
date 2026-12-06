@@ -4,7 +4,7 @@ Objectif : voir concrètement ta page fonctionner avec la vraie base de données
 
 ## 1. Installer et démarrer XAMPP
 
-1. Installer XAMPP (https://www.apachefriends.org), version avec **PHP 8.x**.
+1. Installer XAMPP (https://www.apachefriends.org), version avec **PHP 8.1 ou plus récent** et les extensions `pdo_mysql` et `mbstring` actives.
 2. Ouvrir le *XAMPP Control Panel* et démarrer **Apache** et **MySQL** (boutons *Start*, ils passent au vert).
    - Linux : `sudo /opt/lampp/lampp start`.
 3. Si MySQL ne démarre pas : un autre MySQL occupe le port 3306 (l'arrêter ou changer le port dans *Config*).
@@ -65,7 +65,7 @@ cp php/config/db.example.php php/config/db.php      # Windows : copy
 cp php/config/codes.example.php php/config/codes.php
 ```
 
-`db.php` est prêt pour XAMPP (utilisateur `root`, mot de passe vide). Ces deux fichiers sont ignorés par git : ne les commite jamais.
+`db.php` contient les paramètres locaux de connexion. Dans `codes.php`, remplace les valeurs `A_REMPLACER` par quatre codes aléatoires distincts et partage chaque lien uniquement avec sa classe. Ces deux fichiers sont ignorés par Git.
 Dans ton code PHP : `require __DIR__ . '/../../php/config/db.php'; $pdo = pdo();` (adapter le nombre de `../`).
 
 ## 5. Données de test
@@ -77,7 +77,7 @@ Dans ton code PHP : `require __DIR__ . '/../../php/config/db.php'; $pdo = pdo();
 
 **Se connecter sans passer par la page de connexion** (pour rester indépendant) : ouvrir
 `http://localhost:8000/php/dev/connecter-test.php?participant=771000001` (participant) ou `?admin=770000000` (admin).
-Cet outil n'accepte que `localhost` ; il sera supprimé avant la mise en ligne.
+Cet outil nécessite `PARRAINAGE_DEV_LOGIN=1` dans l’environnement du serveur PHP et un accès depuis la machine locale. Retire-le de tout déploiement.
 
 ## Important : toujours passer par `http://`
 

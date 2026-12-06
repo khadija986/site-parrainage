@@ -33,7 +33,7 @@ $ancienTelephone = exigerParticipant();             // démarre la session, redi
 
 // Participant actuel
 $requete = pdo()->prepare(
-    'SELECT telephone, nom, prenom, role, sous_departement, mot_de_passe, photo
+    'SELECT telephone, nom, prenom, role, sous_departement, mot_de_passe, mot_de_passe_temporaire, photo
      FROM participant WHERE telephone = :telephone'
 );
 $requete->execute([':telephone' => $ancienTelephone]);
@@ -115,6 +115,10 @@ if ($nouveauMotDePasse !== '' || $confirmation !== '') {
     }
     $nouveauHash = password_hash($nouveauMotDePasse, PASSWORD_DEFAULT);
 }
+if ((int) $participant['mot_de_passe_temporaire'] === 1
+    && ($nouveauHash === null || $nouveauMotDePasse === $motDePasseActuel)) {
+    refuserProfil('Choisis un nouveau mot de passe différent du mot de passe temporaire.');
+}
 
 // 3.5 Nouveau numéro : il ne doit pas déjà appartenir à quelqu'un d'autre
 if ($telephone !== $ancienTelephone) {
@@ -193,7 +197,7 @@ try {
 // 3.9 Suppression de l'ancienne photo (seulement si une nouvelle l'a remplacée)
 if ($nouveauCheminPhoto !== null && (string) $participant['photo'] !== '') {
     $ancienFichier = DOSSIER_UPLOADS . basename((string) $participant['photo']);
-    if (is_file($ancienFichier)) {
+    if (basename($ancienFichier) !== 'defaut.svg' && is_file($ancienFichier)) {
         @unlink($ancienFichier);
     }
 }
