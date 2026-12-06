@@ -66,10 +66,12 @@ Fichiers PHP communs déjà fournis : `php/config/db.example.php`, `php/config/c
 ### Lancer le site
 
 ```bash
-php -S 127.0.0.1:8000      # depuis la racine du projet
+php -S 127.0.0.1:8000 php/routeur-local.php
 ```
 
 Ne pas ouvrir les fichiers en double-cliquant (`file://`) : voir `docs/xampp.md`.
+
+Installer le schéma de base puis `database/ceremonie.sql`. Pour une base existante, appliquer la migration de cérémonie après sauvegarde. Consulter le [guide de la cérémonie](tirage/README.md) pour la projection privée, la répétition et la réinitialisation avec mot de passe.
 
 ### Points à noter
 

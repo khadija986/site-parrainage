@@ -39,7 +39,7 @@
     <details class="regles" open>
       <summary>Règles du tirage à garder en tête</summary>
       <ul>
-        <li><strong>Même option obligatoire</strong> : un filleul INF reçoit un parrain INF, un filleul TR un parrain TR. Deux manches : INF puis TR.</li>
+        <li><strong>Même option obligatoire</strong> : un filleul INF reçoit un parrain INF, un filleul TR un parrain TR. Les deux options passent dans un ordre mélangé.</li>
         <li><strong>Un seul parrain par filleul</strong>, et chaque filleul doit en recevoir un.</li>
         <li><strong>Un parrain peut avoir plusieurs filleuls</strong>, mais la répartition doit rester équilibrée : éviter qu'un parrain en ait 3 pendant qu'un autre n'en a qu'un. L'écart maximal conseillé est de 1 filleul.</li>
         <li><strong>Choisir en amont qui peut recevoir plusieurs filleuls</strong> (page Tableau de bord, option « accepte plusieurs filleuls ») : on évite ainsi de confier plusieurs filleuls à quelqu'un qui ne s'en occupera pas.</li>
@@ -48,46 +48,42 @@
     </details>
 
     <div class="entete">
-      <h2>Tirage au sort <span class="badge" id="manche-titre">Manche INF</span></h2>
-      <div class="choix-manche" role="group" aria-label="choix de la manche">
-        <button type="button" class="pastille actif" data-manche="INF">INF</button>
-        <button type="button" class="pastille" data-manche="TR">TR</button>
+      <h2>Conduite de la cérémonie</h2>
+      <div class="action">
+        <button type="button" class="pastille" id="ouvrir-projection" disabled>Préparer la projection</button>
+        <a id="lien-projection" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la projection</a>
       </div>
     </div>
-
-    <p class="compteurs">Filleuls tirés: <strong id="nb-tires">0</strong>/<strong id="nb-total">0</strong></p>
-
+    <p class="compteurs"><strong id="nb-tires">0</strong> / <strong id="nb-total">0</strong> associations révélées</p>
     <div class="progression" aria-hidden="true"><div id="barre"></div></div>
-
-    <section class="espace-tirage" aria-live="polite">
-
-      <article class="carte" id="carte-filleul">
-        <img src="" class="photo" id="photo-filleul">
-        <div class="nom" id="nom-filleul">en attente</div>
-        <div class="role" >Filleul</div>
-      </article>
-
-      <p id="fleche" aria-hidden="true">&rarr;</p>
-      
-      <article class="carte" id="carte-parrain">
-        <img class="photo" id="photo-parrain">
-        <div class="nom" id="nom-parrain">en attente</div>
-        <div class="role" >Parrain</div>
-      </article>
-
-    </section>
-
+    <div class="bilan-options" id="bilan-options"></div>
     <div class="action">
-      <button type="button" class="btn-tirage" id="btn-suivant" data-csrf="<?= jetonSession() ?>" disabled>Filleul suivant</button>
-      <button type="button" class="btn-tirage" id="btn-pause" disabled>Pause</button>
-      <button type="button" class="btn-tirage" id="btn-reset" disabled>Réinitialiser cette manche</button>
-      <p id="etat-tirage" role="status"></p>
-      <a id="lien-resultats" href="../resultats/" hidden>Voir les résultats</a>
+      <button type="button" class="btn-tirage" id="btn-suivant" data-csrf="<?= jetonSession() ?>" disabled>Présenter le filleul</button>
+      <button type="button" class="pastille" id="btn-pause" disabled>Pause</button>
+      <button type="button" class="pastille" id="btn-rejouer" disabled>Rejouer</button>
+      <label>Révélation <select id="rythme"><option value="manuel">Manuelle</option><option value="ceremonie">Après 3 secondes</option><option value="rapide">Après 1,5 seconde</option></select></label>
     </div>
-
-    <h3 class="titre-couples">Associations de la manche</h3>
-    <ol id="liste-couples" class="couples"></ol>
-
+    <p id="etat-tirage" role="status"></p>
+    <p id="apercu-tirage" aria-live="polite"></p>
+    <a id="lien-resultats" href="../resultats/" hidden>Voir les résultats</a>
+    <div class="reinitialisation">
+      <label for="option-reset">Option à réinitialiser</label>
+      <select id="option-reset"><option>INF</option><option>TR</option></select>
+      <button type="button" class="pastille" id="btn-reset" disabled>Réinitialiser cette option</button>
+    </div>
+      <dialog id="confirmation-reset" aria-labelledby="titre-reset">
+        <form id="form-reset">
+          <h3 id="titre-reset">Réinitialiser la manche <span id="manche-reset"></span></h3>
+          <p>Les associations de cette option seront effacées. Les participants resteront inscrits.</p>
+          <label for="mot-de-passe-reset">Mot de passe administrateur</label>
+          <input id="mot-de-passe-reset" name="mot_de_passe" type="password" autocomplete="current-password" required autofocus>
+          <p id="erreur-reset" role="alert"></p>
+          <div class="actions-reset">
+            <button type="button" id="annuler-reset">Annuler</button>
+            <button type="submit" id="valider-reset">Effacer les associations</button>
+          </div>
+        </form>
+      </dialog>
   </main>
     </div>
     </div>

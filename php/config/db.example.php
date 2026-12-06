@@ -7,10 +7,13 @@ function pdo(): PDO
 {
     static $connexion = null;
     if ($connexion === null) {
+        $dsn = getenv('PARRAINAGE_DSN') ?: 'mysql:host=127.0.0.1;dbname=site_de_parrainage;charset=utf8mb4';
+        $utilisateur = getenv('PARRAINAGE_DB_USER');
+        $motDePasse = getenv('PARRAINAGE_DB_PASSWORD');
         $connexion = new PDO(
-            'mysql:host=127.0.0.1;dbname=site_de_parrainage;charset=utf8mb4',
-            'root',
-            '',
+            $dsn,
+            $utilisateur === false ? 'root' : $utilisateur,
+            $motDePasse === false ? '' : $motDePasse,
             [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

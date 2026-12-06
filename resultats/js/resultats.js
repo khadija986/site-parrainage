@@ -172,7 +172,7 @@ function afficher() {
 // Protège le CSV contre les cellules interprétées comme des formules.
 function celluleCsv(valeur) {
   const texteInitial = String(valeur ?? "");
-  const texte = /^[=+\-@]/.test(texteInitial)
+  const texte = /^(?:[\t\r\n]|[\s\uFEFF]*[=+\-@＝＋－＠])/.test(texteInitial)
     ? "'" + texteInitial
     : texteInitial;
 

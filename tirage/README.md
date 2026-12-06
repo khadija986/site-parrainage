@@ -1,77 +1,31 @@
-# tirage : le tirage au sort en direct (page admin)
+# Conduire la cérémonie
 
-> Avant de commencer : `docs/php-pour-debutants.md`, `docs/xampp.md`, `docs/contrat-commun.md`. C'est la page la plus délicate : prends le temps de lire **les règles**.
+## Avant la projection
 
-## Les règles du parrainage (à connaître par cœur)
+1. Appliquer `database/site_de_parrainage.sql` sur une base neuve, puis `database/ceremonie.sql`. Sur une base existante, faire une sauvegarde et appliquer uniquement `database/ceremonie.sql`. La migration ajoute le journal de révélation et conserve les associations existantes comme déjà révélées.
+2. Ouvrir `/tirage/` avec le compte administrateur. Vérifier les capacités INF et TR, les inscrits et les portraits signalés. Faire les corrections avant l’ouverture. Vérifier que la diffusion des noms et portraits a été annoncée et autorisée.
+3. Cliquer sur **Préparer la projection**, puis **Ouvrir la projection**. Placer cette fenêtre sur le vidéoprojecteur et activer le plein écran. Le lien est privé, en lecture seule, et reste valide jusqu’au renouvellement. Renouveler le lien déconnecte les anciens écrans.
+4. Tester le son sur la machine de projection. Il est désactivé par défaut et peut être coupé à tout moment.
 
-1. **Même option** : un filleul INF reçoit un parrain INF, un filleul TR un parrain TR. Deux manches : INF puis TR.
-2. **Chaque filleul reçoit exactement un parrain** (clé primaire de `association.telephone_filleul`).
-3. **Un parrain peut avoir plusieurs filleuls ou aucun**, mais la répartition doit rester **équilibrée** : qu'un parrain ait 3 filleuls pendant qu'un autre n'en a qu'un n'est **pas conseillé**. Écart maximal visé : 1 filleul.
-4. **L'admin choisit à l'avance** (page `gestion-utilisateurs`, case « peut recevoir plusieurs filleuls », colonne `accepte_plusieurs`) **qui peut en avoir plusieurs**, pour ne pas confier plusieurs filleuls à quelqu'un qui ne s'en occupera pas. Un parrain à `accepte_plusieurs = 0` reçoit **au maximum un** filleul.
-5. **Le hasard décide seul** : personne ne choisit ni ne change une association. **Pas de `if` pour choisir le parrain** (cahier des charges). Le choix est fait **par le serveur (PHP/SQL)** ; la page ne fait qu'afficher l'animation.
+## Pendant le tirage
 
-Ces règles sont rappelées dans l'encadré « Règles du tirage » de la page (déjà fait).
+- **Présenter le filleul** enregistre une nouvelle association et affiche uniquement le filleul. Le serveur choisit aléatoirement le prochain filleul parmi les deux options, puis choisit le parrain ou la marraine parmi les personnes admissibles de la même option les moins chargées. La limite d’un seul filleul est appliquée aux personnes qui ne peuvent pas en prendre plusieurs.
+- **Révéler le parrainage** affiche le deuxième portrait et publie l’association. En mode automatique, cette révélation intervient après 3 secondes ou 1,5 seconde. Chaque nouveau passage reste déclenché par l’opérateur. Sur 100 associations, les délais seuls représentent 5 minutes ou 2 min 30, auxquelles s’ajoutent les annonces et les réactions.
+- **Pause / Reprendre** s’applique à la cérémonie entière. L’état courant survit au rechargement des deux fenêtres. **Rejouer** anime de nouveau le même parrainage. La barre d’espace peut avancer hors des champs de formulaire.
+- **Clore la cérémonie** affiche le message final une fois toutes les associations révélées. Les résultats complets se consultent et s’exportent dans `/resultats/` après la dernière révélation. Chaque participant peut consulter son parrainage dès que toutes les associations de son option sont révélées.
+- **Réinitialiser cette option** efface les associations INF ou TR uniquement. Le formulaire exige le mot de passe du compte administrateur connecté à chaque remise à zéro. Le serveur le vérifie avant la transaction. Les inscriptions et les associations de l’autre option sont conservées.
 
-## Déjà fait
+## Répétition et reprise
 
-`index.html` + `css/` + `js/tirage.js` : choix de la manche, carte filleul → carte parrain, animation de suspense (photos de parrains qui défilent), barre de progression, liste des associations, encadré des règles. Le JS fonctionne **en démonstration** avec de fausses données ; ses fonctions `obtenirFilleul()` et `obtenirParrain()` sont les seuls endroits à brancher sur PHP.
+Utiliser une base séparée peuplée par `database/donnees-de-test.sql`, avec un compte SQL qui ne peut écrire que dans celle-ci et un autre port PHP. Le modèle `php/config/db.example.php` accepte `PARRAINAGE_DSN`, `PARRAINAGE_DB_USER` et `PARRAINAGE_DB_PASSWORD`. Définir les valeurs de la répétition uniquement dans le processus PHP de répétition. Garder les portraits fictifs séparés si le test inclut des téléversements. Ne jamais importer les comptes de test dans une base réelle.
 
-## Mode démo actuel (important)
+En cas de perte réseau, la projection conserve sa dernière image et tente de se reconnecter. Recharger la fenêtre de contrôle reprend la même association. Si deux opérateurs agissent, la version de l’état empêche un second ordre périmé de modifier la cérémonie. Pour basculer de l’hébergement vers un serveur local, arrêter les écritures sur le serveur initial, exporter la base et recopier les portraits. Restaurer une seule instance active. Si la source est inaccessible, ne reprendre le tirage qu’après avoir établi quelle sauvegarde contient les dernières associations. Éviter toute fusion manuelle de deux séries de tirages.
 
-Le tirage tourne avec de **fausses données** dans le JS (objet `DONNEES`) et choisit le parrain **dans le navigateur** : c'est seulement pour voir l'animation.
-**Remplacer cela par du vrai (PHP + base) est ton travail** : les étapes ci-dessous t'expliquent comment, dans l'ordre.
+## Architecture et mise en scène
 
-## Ta mission
-
-Écrire `tirage/php/api.php` (protégé par `exigerAdmin();`) et brancher le JS dessus. Session admin de test : `/php/dev/connecter-test.php?admin=770000000`.
-
-## Étapes (dans cet ordre)
-
-1. **`verifier`** (GET `?action=verifier&option=INF`) : le tirage est-il possible ? Il faut, pour chaque option qui a des filleuls : au moins un parrain/marraine. Si tous les parrains sont à `accepte_plusieurs = 0` et qu'il y a plus de filleuls que de parrains, le tirage est **impossible** : renvoie un message clair (« Il manque X places : autorise plus de filleuls pour certains parrains »). Affiche ce résultat avant de lancer.
-2. **`piocher`** (POST `option`) : un filleul au hasard parmi ceux **sans association** :
-   ```sql
-   SELECT f.telephone, f.nom, f.prenom, f.photo
-   FROM participant f
-   LEFT JOIN association a ON a.telephone_filleul = f.telephone
-   WHERE f.role = 'filleul' AND f.sous_departement = :option AND a.telephone_filleul IS NULL
-   ORDER BY RAND() LIMIT 1
-   ```
-3. **`attribuer`** (POST `filleul`) : choisit le parrain **et l'enregistre dans la même requête transactionnelle**, sans `if` de choix :
-   ```sql
-   SELECT p.telephone, p.nom, p.prenom, p.photo
-   FROM participant p
-   LEFT JOIN association a ON a.telephone_parrain = p.telephone
-   WHERE p.sous_departement = :option AND p.role IN ('parrain', 'marraine')
-   GROUP BY p.telephone, p.nom, p.prenom, p.photo, p.accepte_plusieurs
-   HAVING COUNT(a.telephone_filleul) < 1 + p.accepte_plusieurs * 1000
-   ORDER BY COUNT(a.telephone_filleul), RAND()
-   LIMIT 1
-   ```
-   Comment ça marche : on garde les parrains qui ont encore de la place (`accepte_plusieurs = 0` → capacité 1 ; sinon quasi illimitée, sans écrire de `if`), on les classe par **nombre de filleuls déjà reçus** (les moins servis d'abord = équilibre), puis `RAND()` tranche **au hasard entre ex æquo**. Ensuite : `INSERT INTO association (telephone_filleul, telephone_parrain) VALUES (...)` ; `date_tirage` se remplit toute seule. Fais les deux dans une **transaction** (`beginTransaction` / `commit`) pour qu'un double clic ne crée pas deux associations.
-4. **Pause / reprise** : le tirage est déjà « filleul par filleul » (un clic = un tirage). Ajoute un bouton **Pause** qui bloque le bouton « Filleul suivant » et un état `en_pause` (en session ou en base) pour que l'écran reste cohérent si on recharge la page.
-5. **`reinitialiser`** (POST) : `DELETE FROM association` (ou seulement pour une option), derrière une **confirmation** en deux étapes (`confirm()` dans le JS **et** un champ `confirmation=OUI` vérifié côté PHP). Jeton CSRF obligatoire.
-6. **`etat`** (GET) : associations déjà faites (pour reprendre un tirage interrompu : au rechargement, la page affiche la liste existante et le compteur `tirés / total`).
-7. **Brancher le JS** : remplace le contenu de `obtenirFilleul()` (appel `piocher`) et `obtenirParrain(filleul)` (appel `attribuer`) par des `fetch`. Garde l'animation telle quelle : les photos qui défilent sont du décor, le vrai parrain vient du serveur. Supprime l'objet `DONNEES` (fausses données) à la fin.
-8. **Fin de manche** : quand il n'y a plus de filleul sans parrain, la page propose la manche suivante (INF → TR) ; à la fin des deux, proposer d'ouvrir la page **Résultats** (`/resultats/`, réservée à l'admin). Les participants, eux, verront leur parrain ou leurs filleuls dans leur espace (`/espace/`) dès que le tirage est terminé.
-
-## Pièges
-
-- **Ne jamais choisir le parrain dans le navigateur** : seul PHP/SQL tire au sort.
-- `ORDER BY RAND()` est suffisant pour des dizaines de personnes.
-- Si `attribuer` ne renvoie aucune ligne : tout le monde est « plein » ; renvoie une erreur claire et ne casse pas la manche.
-- Un seul admin doit tirer à la fois (pas deux onglets) : la transaction et la clé primaire protègent les données, mais préviens l'admin.
-
-## Mots à rechercher
-
-`mysql ORDER BY RAND`, `mysql GROUP BY HAVING exemple`, `php PDO transaction beginTransaction commit rollBack`, `javascript fetch async await`, `mysql LEFT JOIN IS NULL`.
-
-## C'est terminé quand…
-
-- [ ] Avec les données de test, chaque filleul INF reçoit un parrain **INF** et chaque filleul TR un parrain **TR** (vérifie dans phpMyAdmin).
-- [ ] Les parrains reçoivent **à 1 près** le même nombre de filleuls ; `771000003` (`accepte_plusieurs = 0`) n'en a **jamais plus d'un**.
-- [ ] Aucune association n'existe en double, aucun filleul sans parrain en fin de manche.
-- [ ] Relancer le tirage plusieurs fois (après `reinitialiser`) donne des résultats différents (hasard réel).
-- [ ] `verifier` bloque proprement un tirage impossible.
-- [ ] Remise à zéro avec double confirmation ; pause fonctionnelle.
-- [ ] Sans session admin : refus.
-- [ ] Tu n'as modifié que `tirage/`.
+- `association` conserve le résultat transactionnel. `revelation` conserve son identifiant de passage et sa publication. `ceremonie` conserve la phase, la pause, la version et l’empreinte du lien de projection.
+- `GET tirage/php/api.php?action=etat` fournit la préparation et l’état au compte administrateur. Les mutations POST utilisent le jeton CSRF et, pour les commandes de cérémonie, la version courante. L’API de projection exige son propre lien, et omet l’identité du parrain ou de la marraine avant la révélation ainsi que toutes les coordonnées.
+- Une sélection aléatoire à chaque lancement a été préférée à une file complète précalculée, qui aurait rendu les modifications de préparation plus coûteuses. Un rafraîchissement asynchrone léger a été retenu pour fonctionner sur deux appareils et retrouver le dernier état après interruption sans processus permanent. BroadcastChannel est limité au même navigateur, tandis que SSE conserve une connexion PHP ouverte.
+- La révélation utilise des masques et transformations Web Animations API, une liaison lumineuse et des sons synthétisés par Web Audio. La projection privilégie les noms et portraits et respecte la préférence de mouvement réduit. Aucun média ni moteur d’animation tiers n’est requis. Le défilement de faux candidats a été retiré pour éviter qu’il soit interprété comme la sélection réelle.
+- La [documentation GSAP](https://gsap.com/docs/v3/GSAP/Timeline/), [la timeline Anime.js](https://animejs.com/documentation/timeline), [Motion](https://motion.dev/docs/animate) et [Canvas Confetti](https://github.com/catdad/canvas-confetti) ont servi à comparer le séquençage, les contrôles et la célébration. Les API natives couvrent les transitions retenues, sans téléchargement ni dépendance au réseau. La [licence GSAP](https://gsap.com/standard-license/) est distincte des licences MIT des alternatives Anime.js, Motion et Canvas Confetti.
+- Les ouvertures et masques étudiés dans [R—K ’26](https://tympanus.net/codrops/2026/04/07/r-k-26-the-thinking-and-code-behind-a-portfolio-led-by-presence/), [bleibtgleich’26](https://tympanus.net/codrops/2026/09/23/bleibtgleich26-a-180-turn-from-brutalism-to-minimalism/) et [Fullscreen Video Opening](https://tympanus.net/codrops/2015/09/17/how-to-create-a-fullscreen-video-opening-animation/) éclairent le choix d’un portrait révélé par le cadre avant l’apparition du nom. Les transitions de salon ont été ramenées à environ 0,7 seconde par portrait, avec un éclat de 1,2 seconde qui reste derrière les visages.

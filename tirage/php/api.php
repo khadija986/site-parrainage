@@ -2,113 +2,129 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../../php/includes/api-admin.php';
+require __DIR__ . '/ceremonie.php';
 
-$option = $_POST['option'] ?? $_GET['option'] ?? '';
 $action = $_GET['action'] ?? 'etat';
-$method = $_SERVER['REQUEST_METHOD'];
-if (!in_array($option, ['INF', 'TR'], true)) {
-    reponseApi(['erreur' => 'Choisis une option INF ou TR.'], 400);
-}
+$methode = $_SERVER['REQUEST_METHOD'];
 
 try {
     $db = pdo();
-    if ($method === 'GET' && in_array($action, ['etat', 'verifier'], true)) {
-        $requete = $db->prepare("SELECT p.telephone, p.role, p.accepte_plusieurs,
-            CONCAT_WS(' ', p.prenom, p.nom) AS nom, CONCAT('/', p.photo) AS photo,
-            a.telephone_parrain
-            FROM participant p LEFT JOIN association a ON a.telephone_filleul = p.telephone
-            WHERE p.sous_departement = ? ORDER BY p.nom, p.prenom");
-        $requete->execute([$option]);
-        $parrains = $filleuls = [];
-        foreach ($requete->fetchAll() as $personne) {
-            if ($personne['role'] === 'filleul') {
-                $filleuls[] = $personne;
-            } else {
-                $parrains[$personne['telephone']] = $personne;
-            }
-        }
-        $couples = [];
-        $charges = array_fill_keys(array_keys($parrains), 0);
-        foreach ($filleuls as $filleul) {
-            $parrain = $parrains[$filleul['telephone_parrain'] ?? ''] ?? null;
-            if ($parrain !== null) {
-                $couples[] = ['filleul' => $filleul['nom'], 'parrain' => $parrain['nom']];
-                $charges[$parrain['telephone']]++;
-            }
-        }
-        $restants = count($filleuls) - count($couples);
-        $places = 0;
-        foreach ($parrains as $numero => $parrain) {
-            $places += (int) $parrain['accepte_plusieurs'] === 1 ? $restants : (int) ($charges[$numero] === 0);
-        }
-        reponseApi([
-            'total' => count($filleuls), 'couples' => $couples, 'parrains' => array_values($parrains),
-            'pause' => $_SESSION['tirage_pause'][$option] ?? false,
-            'places_manquantes' => max(0, $restants - $places),
-        ]);
+    if ($methode === 'GET' && $action === 'etat') {
+        $db->beginTransaction();
+        $etat = lireCeremonie($db);
+        $bilan = bilanCeremonie($db);
+        $vue = instantaneCeremonie($db, $etat, $bilan);
+        $db->commit();
+        reponseApi(['scene' => $vue, 'options' => $bilan]);
     }
-    if ($method !== 'POST' || !in_array($action, ['pause', 'piocher', 'attribuer', 'reinitialiser'], true)) {
+    if ($methode !== 'POST' || !in_array($action, ['suivant', 'reveler', 'pause', 'rejouer', 'terminer', 'projection', 'reinitialiser'], true)) {
         reponseApi(['erreur' => 'Action inconnue.'], 405);
     }
-    if ($action === 'pause') {
-        $_SESSION['tirage_pause'][$option] = ($_POST['pause'] ?? '') === '1';
-        reponseApi(['ok' => true]);
+    $option = $_POST['option'] ?? '';
+    if ($action === 'reinitialiser' && !in_array($option, ['INF', 'TR'], true)) {
+        reponseApi(['erreur' => 'Choisis une option INF ou TR.'], 422);
     }
-    if ($action !== 'reinitialiser' && !empty($_SESSION['tirage_pause'][$option])) {
-        reponseApi(['erreur' => 'Cette manche est en pause.'], 409);
-    }
-    if ($action === 'piocher') {
-        $requete = $db->prepare("SELECT p.telephone, CONCAT_WS(' ', p.prenom, p.nom) AS nom, CONCAT('/', p.photo) AS photo
-            FROM participant p LEFT JOIN association a ON a.telephone_filleul = p.telephone
-            WHERE p.role = 'filleul' AND p.sous_departement = ? AND a.telephone_filleul IS NULL ORDER BY RAND() LIMIT 1");
-        $requete->execute([$option]);
-        $filleul = $requete->fetch() ?: null;
-        $_SESSION['tirage_filleul'][$option] = $filleul['telephone'] ?? null;
-        reponseApi(['filleul' => $filleul]);
-    }
+
     if ($action === 'reinitialiser' && ($_POST['confirmation'] ?? '') !== 'OUI') {
         reponseApi(['erreur' => 'Confirmation requise.'], 422);
     }
+    if ($action === 'reinitialiser') {
+        $motDePasse = $_POST['mot_de_passe'] ?? null;
+        if (!is_string($motDePasse) || $motDePasse === '' || strlen($motDePasse) > 1024) {
+            reponseApi(['erreur' => 'Saisis le mot de passe administrateur.'], 422);
+        }
+        $maintenant = time();
+        $limite = $_SESSION['tentatives_reset'] ?? ['jusqua' => 0, 'nombre' => 0];
+        if ($limite['jusqua'] <= $maintenant) {
+            $limite = ['jusqua' => $maintenant + 300, 'nombre' => 0];
+        }
+        if ($limite['nombre'] >= 5) {
+            header('Retry-After: ' . ($limite['jusqua'] - $maintenant));
+            reponseApi(['erreur' => 'Trop de tentatives. Réessaie dans quelques minutes.'], 429);
+        }
+        $requete = $db->prepare('SELECT mot_de_passe FROM administrateur WHERE telephone = ?');
+        $requete->execute([$_SESSION['admin_telephone']]);
+        $hash = $requete->fetchColumn();
+        if (!is_string($hash) || !password_verify($motDePasse, $hash)) {
+            $limite['nombre']++;
+            $_SESSION['tentatives_reset'] = $limite;
+            reponseApi(['erreur' => 'Mot de passe administrateur incorrect.'], 403);
+        }
+        unset($_SESSION['tentatives_reset']);
+    }
 
     verrouillerParticipants($db);
-    if ($action === 'reinitialiser') {
-        $db->prepare('DELETE a FROM association a JOIN participant p ON p.telephone = a.telephone_filleul
-            WHERE p.sous_departement = ?')->execute([$option]);
+    $etat = lireCeremonie($db, true);
+    if ($action === 'projection') {
+        $cle = bin2hex(random_bytes(32));
+        $db->prepare('UPDATE ceremonie SET projection_hash = ? WHERE id = 1')->execute([hash('sha256', $cle)]);
         $db->commit();
-        unset($_SESSION['tirage_filleul'][$option], $_SESSION['tirage_pause'][$option]);
-        reponseApi(['ok' => true]);
+        reponseApi(['cle' => $cle]);
+    }
+    if ((string) $etat['version'] !== ($_POST['version'] ?? null)) {
+        throw new DomainException('Le tirage a changé dans un autre onglet. L’état va être actualisé.');
+    }
+    if ($etat['pause'] && in_array($action, ['suivant', 'reveler', 'terminer'], true)) {
+        throw new DomainException('Reprends la cérémonie avant de continuer.');
     }
 
-    $numero = $_SESSION['tirage_filleul'][$option] ?? null;
-    if ($numero === null || $numero !== ($_POST['filleul'] ?? null)) {
-        throw new DomainException('Pioche d’abord un filleul de cette manche.');
+    $phase = $etat['phase'];
+    $active = $etat['revelation_id'];
+    $pause = (int) $etat['pause'];
+    switch ($action) {
+        case 'suivant':
+            if ($phase === 'filleul' || $phase === 'fin') {
+                throw new DomainException('Révèle l’association en cours ou réinitialise une option.');
+            }
+            foreach (bilanCeremonie($db) as $nom => $capacite) {
+                if ($capacite['manquantes'] > 0) {
+                    throw new DomainException("Capacité insuffisante pour l’option $nom.");
+                }
+            }
+            $active = tirerAssociation($db);
+            $phase = 'filleul';
+            break;
+        case 'reveler':
+            if ($phase !== 'filleul' || !$active) {
+                throw new DomainException('Aucune association n’attend de révélation.');
+            }
+            $db->prepare('UPDATE revelation SET revelee = 1 WHERE id = ?')->execute([$active]);
+            $phase = 'association';
+            break;
+        case 'pause':
+            $pause = 1 - $pause;
+            break;
+        case 'rejouer':
+            if ($phase !== 'association' || !$active) {
+                throw new DomainException('Aucune révélation terminée à rejouer.');
+            }
+            break;
+        case 'terminer':
+            $bilan = bilanCeremonie($db);
+            $total = array_sum(array_column($bilan, 'filleuls'));
+            if ($total === 0 || $total !== array_sum(array_column($bilan, 'revelees'))) {
+                throw new DomainException('Il reste des associations à révéler.');
+            }
+            $phase = 'fin';
+            $active = null;
+            break;
+        case 'reinitialiser':
+            $db->prepare('DELETE a FROM association a JOIN participant p ON p.telephone = a.telephone_filleul
+                WHERE p.sous_departement = ?')->execute([$option]);
+            $active = lireCeremonie($db, true)['revelation_id'];
+            if ($active === null) {
+                $phase = 'attente';
+                $pause = 0;
+            }
+            break;
     }
-    $requete = $db->prepare("SELECT telephone FROM participant WHERE telephone = ? AND role = 'filleul' AND sous_departement = ?");
-    $requete->execute([$numero, $option]);
-    if (!$requete->fetchColumn()) {
-        throw new DomainException('Ce filleul a changé. Pioche un autre participant.');
-    }
-    $requete = $db->prepare("SELECT p.telephone, CONCAT_WS(' ', p.prenom, p.nom) AS nom, CONCAT('/', p.photo) AS photo
-        FROM association a JOIN participant p ON p.telephone = a.telephone_parrain WHERE a.telephone_filleul = ?");
-    $requete->execute([$numero]);
-    $parrain = $requete->fetch();
-    if (!$parrain) {
-        $requete = $db->prepare("SELECT p.telephone, CONCAT_WS(' ', p.prenom, p.nom) AS nom, CONCAT('/', p.photo) AS photo
-            FROM participant p LEFT JOIN association a ON a.telephone_parrain = p.telephone
-            WHERE p.sous_departement = ? AND p.role IN ('parrain', 'marraine')
-            GROUP BY p.telephone, p.prenom, p.nom, p.photo, p.accepte_plusieurs
-            HAVING p.accepte_plusieurs = 1 OR COUNT(a.telephone_filleul) = 0
-            ORDER BY COUNT(a.telephone_filleul), RAND() LIMIT 1");
-        $requete->execute([$option]);
-        $parrain = $requete->fetch();
-        if (!$parrain) {
-            throw new DomainException('Aucun parrain disponible pour cette option.');
-        }
-        $db->prepare('INSERT INTO association (telephone_filleul, telephone_parrain) VALUES (?, ?)')
-            ->execute([$numero, $parrain['telephone']]);
-    }
+    $db->prepare('UPDATE ceremonie SET version = version + 1, phase = ?, revelation_id = ?, pause = ?, replay = replay + ? WHERE id = 1')
+        ->execute([$phase, $active, $pause, (int) ($action === 'rejouer')]);
+    $etat = lireCeremonie($db);
+    $bilan = bilanCeremonie($db);
+    $vue = instantaneCeremonie($db, $etat, $bilan);
     $db->commit();
-    reponseApi(['parrain' => $parrain]);
+    reponseApi(['scene' => $vue, 'options' => $bilan]);
 } catch (Throwable $erreur) {
     if (isset($db) && $db->inTransaction()) {
         $db->rollBack();
@@ -117,5 +133,5 @@ try {
         reponseApi(['erreur' => $erreur->getMessage()], 409);
     }
     error_log($erreur->getMessage());
-    reponseApi(['erreur' => 'Impossible de mettre à jour le tirage.'], 500);
+    reponseApi(['erreur' => 'Impossible de charger la cérémonie. Vérifie la base et réessaie.'], 500);
 }

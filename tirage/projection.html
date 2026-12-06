@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Cérémonie de parrainage</title>
+  <link rel="stylesheet" href="css/projection.css">
+  <script src="js/projection.js" defer></script>
+</head>
+<body>
+  <main class="scene" data-phase="attente">
+    <header><span class="sceau" aria-hidden="true">GI</span> Génie informatique <span>2026–2027</span></header>
+    <section class="ouverture">
+      <p id="surtitre">Cérémonie de parrainage</p>
+      <h1 id="titre">Parrainage</h1>
+      <p id="sous-titre">La cérémonie va commencer</p>
+    </section>
+    <section class="duo" aria-label="Parrainage en cours">
+      <article class="portrait" id="filleul">
+        <div class="cadre"><img alt="" hidden></div>
+        <p class="role">Filleul</p>
+        <h2></h2>
+      </article>
+      <span class="liaison" aria-hidden="true"><i></i></span>
+      <article class="portrait" id="parrain">
+        <div class="cadre"><span class="silhouette" aria-hidden="true"></span><img alt="" hidden></div>
+        <p class="role"></p>
+        <h2></h2>
+      </article>
+    </section>
+    <footer>
+      <span id="progression"></span>
+      <span id="etat-projection" role="status"></span>
+      <span id="etat-commandes" role="status"></span>
+      <div class="commandes">
+        <button id="son" type="button" aria-pressed="false">Son</button>
+        <button id="plein-ecran" type="button">Plein écran</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

@@ -26,9 +26,9 @@ Depuis le dossier du projet :
 
 ```bash
 # Windows (chemin XAMPP par défaut)
-C:\xampp\php\php.exe -S localhost:8000
+C:\xampp\php\php.exe -S 127.0.0.1:8000 php/routeur-local.php
 # Linux / macOS
-/opt/lampp/bin/php -S localhost:8000
+/opt/lampp/bin/php -S 127.0.0.1:8000 php/routeur-local.php
 ```
 
 Ouvrir ensuite http://localhost:8000/ . Laisser la fenêtre ouverte. Ctrl+C pour arrêter.
@@ -45,17 +45,20 @@ Avec **phpMyAdmin** (http://localhost/phpmyadmin) :
 
 1. *Nouvelle base de données* → nom **`site_de_parrainage`**, interclassement **`utf8mb4_general_ci`** → *Créer*.
 2. Cliquer sur la base → onglet **Importer** → choisir `database/site_de_parrainage.sql` → *Exécuter*.
-3. Importer ensuite `database/donnees-de-test.sql` (participants et admin **fictifs** pour travailler sans dépendre des autres pages).
+3. Importer `database/ceremonie.sql`. Importer `database/donnees-de-test.sql` uniquement sur une base fictive.
 
 En ligne de commande :
 
 ```bash
 mysql -u root -e "CREATE DATABASE site_de_parrainage CHARACTER SET utf8mb4"
 mysql -u root site_de_parrainage < database/site_de_parrainage.sql
+mysql -u root site_de_parrainage < database/ceremonie.sql
 mysql -u root site_de_parrainage < database/donnees-de-test.sql
 ```
 
 Tables : `participant`, `association`, `administrateur`, `demande_mot_de_passe` (détail dans le README racine).
+
+La migration crée aussi `ceremonie` et `revelation`. Pour la production, configurer HTTPS, désactiver l’affichage public des erreurs PHP, interdire les chemins `database/`, `docs/`, `php/config/` et `php/includes/` dans le serveur web, désactiver l’exécution de scripts dans `uploads/` et retirer `php/dev/`. Utiliser un compte SQL dédié et un compte administrateur distinct du compte fictif. Tester la sauvegarde et la restauration avant la cérémonie.
 Pour repartir de zéro : supprimer la base et recommencer l'import.
 
 ## 4. Brancher PHP sur la base

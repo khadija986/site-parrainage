@@ -8,6 +8,7 @@ require __DIR__ . '/../../php/config/db.php';
 require __DIR__ . '/../../php/includes/auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
 
 // La base garde « uploads/abc.jpg » : on ajoute « / » devant pour que la photo
 // s'affiche depuis n'importe quelle page du site (sinon le navigateur la cherche dans /espace/uploads/)
@@ -33,6 +34,8 @@ if ($telephone === '') {
 }
 
 try {
+    $db = pdo();
+    $db->beginTransaction();
     // 2. Les informations de l'utilisateur
     $requete = pdo()->prepare(
         'SELECT prenom, nom, photo, role, sous_departement, mot_de_passe_temporaire FROM participant WHERE telephone = :tel'
@@ -50,9 +53,9 @@ try {
     // 3. Le tirage de son option est-il fait ?
     //    Oui s'il y a au moins un filleul dans l'option, et qu'aucun filleul de l'option n'est sans parrain.
     $requete = pdo()->prepare(
-        "SELECT COUNT(*) AS total, SUM(a.telephone_filleul IS NULL) AS sans_parrain
+        "SELECT COUNT(*) AS total, SUM(r.revelee IS NULL OR r.revelee = 0) AS sans_parrain
          FROM participant f
-         LEFT JOIN association a ON a.telephone_filleul = f.telephone
+         LEFT JOIN revelation r ON r.telephone_filleul = f.telephone
          WHERE f.role = 'filleul' AND f.sous_departement = :option"
     );
     $requete->execute([':option' => $moi['sous_departement']]);
@@ -86,8 +89,12 @@ try {
     }
 
     // 5. On envoie la réponse
+    $db->commit();
     echo json_encode($reponse);
 } catch (PDOException $e) {
+    if (isset($db) && $db->inTransaction()) {
+        $db->rollBack();
+    }
     error_log($e->getMessage());
     erreur(500, 'Erreur serveur. Réessaie plus tard.');
 }

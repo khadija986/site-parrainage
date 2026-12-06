@@ -3,10 +3,13 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../php/includes/auth.php';
 exigerAdmin();
+header('Cache-Control: no-store');
 
 require_once __DIR__ . '/../php/config/db.php';
 
 try {
+    $db = pdo();
+    $db->beginTransaction();
     $sql = "
         SELECT
             a.telephone_filleul,
@@ -22,19 +25,24 @@ try {
             p.photo AS photo_parrain
         FROM participant p
         LEFT JOIN association a ON a.telephone_parrain = p.telephone
+            AND EXISTS (SELECT 1 FROM revelation r WHERE r.telephone_filleul = a.telephone_filleul AND r.revelee = 1)
         LEFT JOIN participant f
             ON f.`telephone` = a.telephone_filleul
         WHERE p.role IN ('parrain', 'marraine')
         ORDER BY a.date_tirage DESC
     ";
 
-    $resultats = pdo()->query($sql)->fetchAll();
-    $bilan = pdo()->query("SELECT COUNT(*) AS total, COUNT(a.telephone_filleul) AS tires
-        FROM participant f LEFT JOIN association a ON a.telephone_filleul = f.telephone
+    $resultats = $db->query($sql)->fetchAll();
+    $bilan = $db->query("SELECT COUNT(*) AS total, COUNT(r.telephone_filleul) AS tires
+        FROM participant f LEFT JOIN revelation r ON r.telephone_filleul = f.telephone AND r.revelee = 1
         WHERE f.role = 'filleul'")->fetch();
     $tirageTermine = (int) $bilan['total'] > 0 && (int) $bilan['tires'] === (int) $bilan['total'];
+    $db->commit();
 
 } catch (PDOException $e) {
+    if (isset($db) && $db->inTransaction()) {
+        $db->rollBack();
+    }
     error_log($e->getMessage());
     http_response_code(500);
     exit('Erreur lors du chargement des résultats.');
