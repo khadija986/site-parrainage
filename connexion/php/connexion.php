@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../../php/config/db.php';
-require __DIR__ . '/../../php/include/auth.php';
+require __DIR__ . '/../../php/includes/auth.php';
 
 const PAGE_FORMULAIRE = '../';
 const PAGE_ESPACE = '../../espace/';

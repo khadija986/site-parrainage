@@ -8,7 +8,7 @@ const CONFIG = {
     inscriptionFilleulTr: true,
     inscriptionParrainInf: true,
     inscriptionParrainTr: false,
-    connexion: true,
+    connexion: false,
     profil: false,
     espace: true,
     adminLogin: false,
