@@ -25,7 +25,7 @@ function ouvrirForm(id = null) {
         ? "Ajouter un utilisateur"
         : "Modifier un utilisateur";
 
-    $("modal").style.display = "flex";
+    $("modal").showModal();
 }
 
 // La case « plusieurs filleuls » n'a de sens que pour un parrain
@@ -35,7 +35,7 @@ function majOptionPlusieurs() {
 
 // Fermer le formulaire
 function fermerForm() {
-    $("modal").style.display = "none";
+    $("modal").close();
 }
 
 const formulaire = $("formulaire");
@@ -161,11 +161,6 @@ function afficher() {
 
 // Recherche en direct
 $("recherche").addEventListener("input", afficher);
-
-// Fermer en cliquant sur le fond
-$("modal").addEventListener("click", e => {
-    if (e.target === $("modal")) fermerForm();
-});
 
 charger().catch(erreur => alert(erreur.message));
 

@@ -49,7 +49,7 @@ button:hover { background: #FF9CB5; }
     margin-bottom: 25px;
 }
 
-.stats div, .carte {
+.stats > div, .carte {
     background: #f2d9df;
     padding: 22px;
     border-radius: 14px;
@@ -105,63 +105,31 @@ button:hover { background: #FF9CB5; }
 .supprimer:hover { background: #6b1a2e; }
 
 #modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: #44081488;
-    justify-content: center;
-    align-items: center;
-    padding: 15px;
-}
-
-#modal form {
-    background: #FFE9EF;
-    padding: 28px;
-    border-radius: 16px;
-    width: 400px;
-    max-width: 100%;
-    box-shadow: 0 10px 40px #0003;
-    animation: apparition .25s ease;
-}
-
-form h2 { margin-bottom: 20px; }
-
-.actions { display: flex; gap: 10px; }
-.annuler { background: #FFBCCD; }
-
-@keyframes apparition {
-    from { opacity: 0; transform: translateY(15px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-#modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(68, 8, 20, 0.6);
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    padding: 20px;
-    overflow-y: auto;
-}
-
-#modal form {
-    background: #FFE9EF;
-    width: 400px;
-    max-width: 100%;
-    padding: 25px;
+    box-sizing: border-box;
+    width: min(27rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 1px solid #f5bac8;
     border-radius: 15px;
+    color: #440814;
+    background: #ffe9ef;
     box-shadow: 0 10px 30px #0003;
 }
+
+#modal::backdrop { background: rgba(68, 8, 20, 0.6); }
+#modal form { padding: 25px; }
+#modal h2 { margin: 0 0 20px; }
+#modal label { font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.annuler { background: #ffbccd; }
 
 #modal input,
 #modal select {
     display: block;
     width: 100%;
     padding: 12px;
-    margin: 12px 0;
-    border: 1px solid #f5bac8;
+    margin: 4px 0 12px;
+    border: 1px solid #ae6479;
     border-radius: 8px;
 }
 
@@ -219,7 +187,6 @@ form h2 { margin-bottom: 20px; }
     .stats { grid-template-columns: 1fr; }
     main { padding: 15px; }
     #modal form { padding: 20px; }
-    #modal { padding: 12px; }
 }
 
 /* Champ de recherche avec icône */

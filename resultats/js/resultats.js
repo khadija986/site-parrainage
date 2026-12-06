@@ -31,6 +31,7 @@ function organiserResultats(lignes) {
         telephone: telephoneParrain,
         nom: ligne.nom_parrain || "",
         prenom: ligne.prenom_parrain || "",
+        role: ligne.role_parrain,
         sous_departement:
           ligne.departement_parrain || ligne.sous_departement || "",
         photo: ligne.photo_parrain || "",
@@ -111,8 +112,8 @@ function creerFamille(parrain) {
     || "Département non renseigné";
 
   detail.textContent =
-    "Parrain · " + option + " · " +
-    parrain.filleuls.length + " filleul(s)";
+    (parrain.role === "marraine" ? "Marraine" : "Parrain") + " · " + option + " · " +
+    parrain.filleuls.length + (parrain.filleuls.length > 1 ? " filleuls" : " filleul");
 
   identite.append(nom, detail);
   entete.append(creerAvatar(parrain), identite);

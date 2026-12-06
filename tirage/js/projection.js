@@ -5,7 +5,6 @@ const messageCommandes = $("etat-commandes");
 const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)");
 let cle = location.hash.slice(1);
 let courant = null;
-let audio = null;
 let active = true;
 let generation = 0;
 let repriseVisuelle = 0;
@@ -31,25 +30,6 @@ function remplir(id, personne) {
   photo.hidden = false;
   nom.textContent = personne.prenom + " " + personne.nom;
   role.textContent = { filleul: "Filleul", parrain: "Parrain", marraine: "Marraine" }[personne.role];
-}
-
-function jouerSon(phase) {
-  if (!audio || audio.state !== "running" || $("son").getAttribute("aria-pressed") !== "true") return;
-  const notes = phase === "filleul" ? [220, 330] : [261.63, 329.63, 392, 523.25];
-  const debut = audio.currentTime;
-  notes.forEach((frequence, index) => {
-    const oscillateur = audio.createOscillator();
-    const volume = audio.createGain();
-    const instant = debut + index * .09;
-    oscillateur.type = "sine";
-    oscillateur.frequency.value = frequence;
-    volume.gain.setValueAtTime(0, instant);
-    volume.gain.linearRampToValueAtTime(.055, instant + .035);
-    volume.gain.exponentialRampToValueAtTime(.001, instant + .36);
-    oscillateur.connect(volume).connect(audio.destination);
-    oscillateur.start(instant);
-    oscillateur.stop(instant + .37);
-  });
 }
 
 function animer(phase) {
@@ -102,7 +82,6 @@ function afficher(etat) {
       scene.dataset.phase = "association";
       remplir("parrain", etat.parrain);
       animer("association");
-      jouerSon("association");
     }, 950);
   } else if (!nouvellePhase && etat.pause && scene.dataset.phase !== etat.phase) {
     scene.dataset.phase = etat.phase;
@@ -116,7 +95,6 @@ function afficher(etat) {
       ? etat.revelees + " parrainages révélés · Retrouvez votre résultat dans votre espace"
       : "La cérémonie va commencer";
     animer(etat.phase);
-    if (precedent && !etat.pause && etat.phase !== "attente") jouerSon(etat.phase);
   }
   $("progression").textContent = etat.total ? etat.revelees + " / " + etat.total + " révélés" : "";
   message.textContent = etat.pause ? "Cérémonie en pause" : "";
@@ -150,7 +128,7 @@ async function actualiser() {
   } finally {
     if (active && requete === generation) setTimeout(() => {
       if (requete === generation) actualiser();
-    }, 850);
+    }, courant?.automatique ? 250 : 650);
   }
 }
 
@@ -174,20 +152,4 @@ $("plein-ecran").addEventListener("click", async () => {
 document.addEventListener("fullscreenchange", () => {
   $("plein-ecran").textContent = document.fullscreenElement ? "Quitter le plein écran" : "Plein écran";
 });
-$("son").addEventListener("click", async () => {
-  if ($("son").getAttribute("aria-pressed") === "true") {
-    $("son").setAttribute("aria-pressed", "false");
-    return;
-  }
-  try {
-    audio ??= new AudioContext();
-    await audio.resume();
-    $("son").setAttribute("aria-pressed", "true");
-    messageCommandes.textContent = "";
-    jouerSon("filleul");
-  } catch {
-    messageCommandes.textContent = "Son indisponible.";
-  }
-});
-
 actualiser();

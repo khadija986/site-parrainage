@@ -75,6 +75,8 @@ function instantaneCeremonie(PDO $db, array $etat, ?array $bilan = null): array
     $public = [
         'version' => (int) $etat['version'], 'phase' => $etat['phase'], 'pause' => (bool) $etat['pause'],
         'passage' => (int) ($etat['revelation_id'] ?? 0),
+        'son_revelation' => (bool) ($etat['son_revelation'] ?? false),
+        'automatique' => ($etat['auto_echeance'] ?? null) !== null,
         'replay' => (int) $etat['replay'], 'total' => (int) $comptes['total'], 'revelees' => (int) $comptes['revelees'],
     ];
     if ($etat['revelation_id'] === null || !in_array($etat['phase'], ['filleul', 'association'], true)) {
@@ -95,6 +97,21 @@ function instantaneCeremonie(PDO $db, array $etat, ?array $bilan = null): array
         }
     }
     return $public;
+}
+
+function millisecondesCeremonie(): int
+{
+    return (int) floor(microtime(true) * 1000);
+}
+
+function parametresCeremonie(array $etat): array
+{
+    return [
+        'delai_revelation' => (int) $etat['delai_revelation'],
+        'delai_paires' => (int) $etat['delai_paires'],
+        'automatique' => $etat['auto_echeance'] !== null,
+        'attente_ms' => max(0, (int) $etat['auto_echeance'] - millisecondesCeremonie()),
+    ];
 }
 
 function tirerAssociation(PDO $db): int

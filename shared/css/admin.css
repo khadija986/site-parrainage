@@ -6,10 +6,13 @@ button, input, select { font-family: inherit; }
 
 .app { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
 .zone { min-width: 0; }
+.aller-contenu { position: fixed; z-index: 1100; top: .5rem; left: .5rem; transform: translateY(-200%); padding: .65rem 1rem; background: #fff; color: #440814; }
+.aller-contenu:focus { transform: none; }
+#contenu-admin { scroll-margin-top: 4.5rem; }
 
 /* ---------- Barre latérale ---------- */
 .sidebar {
-  position: sticky; top: 0; align-self: start; height: 100vh;
+  box-sizing: border-box; position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; overflow-y: auto;
   display: flex; flex-direction: column; gap: 6px; padding: 20px 14px;
   background: #f9cfda; border-right: 2px solid #f3cad4; color: #440814;
 }
@@ -26,6 +29,7 @@ button, input, select { font-family: inherit; }
 .sidebar nav a[aria-current="page"] { background: #FFE9EF; font-weight: 700; box-shadow: 0 2px 8px rgba(68, 8, 20, 0.15); }
 .sidebar nav :is(a, button):focus-visible { outline: 3px solid #440814; outline-offset: 2px; }
 .sidebar .bas { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(68, 8, 20, 0.25); }
+.sidebar .fermer-menu { display: none; }
 
 /* ---------- Barre du haut (mobile) ---------- */
 .topbar { display: none; align-items: center; gap: 12px; padding: 10px 14px; background:#f9cfda; border-bottom: 2px solid #f9ced9; }
@@ -47,9 +51,11 @@ button, input, select { font-family: inherit; }
   .topbar { display: flex; position: sticky; top: 0; z-index: 900; }
   .sidebar {
     position: fixed; z-index: 1000; top: 0; left: 0; bottom: 0; width: 270px; max-width: 85vw; height: auto;
-    transform: translateX(-100%); transition: transform 0.25s ease; overflow-y: auto;
+    visibility: hidden; transform: translateX(-100%); transition: transform 0.25s ease; overflow-y: auto;
   }
-  body.menu-ouvert .sidebar { transform: none; }
+  .sidebar .fermer-menu { display: flex; align-self: flex-end; width: 44px; height: 44px; }
+  body.menu-ouvert { overflow: hidden; }
+  body.menu-ouvert .sidebar { visibility: visible; transform: none; }
   body.menu-ouvert .fond-menu { display: block; position: fixed; inset: 0; z-index: 950; background: rgba(68, 8, 20, 0.5); }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }

@@ -89,6 +89,7 @@ header span:last-child, .commandes { margin-left: auto; }
 .liaison i { width: 11px; height: 11px; transform: rotate(45deg); background: #ffd3a7; box-shadow: 0 0 32px #ffc89a; }
 [data-phase="filleul"] .liaison { opacity: .35; }
 .commandes { display: flex; gap: .4em; }
+.commandes { flex-wrap: wrap; }
 .commandes button {
   padding: .4em .65em;
   border: 1px solid #ba8a79;

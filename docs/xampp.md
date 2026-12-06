@@ -45,7 +45,7 @@ Avec **phpMyAdmin** (http://localhost/phpmyadmin) :
 
 1. *Nouvelle base de données* → nom **`site_de_parrainage`**, interclassement **`utf8mb4_general_ci`** → *Créer*.
 2. Cliquer sur la base → onglet **Importer** → choisir `database/site_de_parrainage.sql` → *Exécuter*.
-3. Importer `database/ceremonie.sql`. Importer `database/donnees-de-test.sql` uniquement sur une base fictive.
+3. Importer `database/ceremonie.sql`, puis `database/tirage-automatique.sql`. Importer `database/donnees-de-test.sql` uniquement sur une base fictive.
 
 En ligne de commande :
 
@@ -53,6 +53,7 @@ En ligne de commande :
 mysql -u root -e "CREATE DATABASE site_de_parrainage CHARACTER SET utf8mb4"
 mysql -u root site_de_parrainage < database/site_de_parrainage.sql
 mysql -u root site_de_parrainage < database/ceremonie.sql
+mysql -u root site_de_parrainage < database/tirage-automatique.sql
 mysql -u root site_de_parrainage < database/donnees-de-test.sql
 ```
 

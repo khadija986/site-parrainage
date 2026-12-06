@@ -12,29 +12,8 @@
   <link rel="stylesheet" href="css/tirage.css">
 </head>
 <body>
-<div class="app">
-    <aside class="sidebar" id="sidebar">
-      <div class="marque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Parrainage</span></div>
-      <nav aria-label="Navigation admin">
-        <a href="../gestion-utilisateurs/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Tableau de bord</a>
-        <a href="../tirage/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>Tirage</a>
-        <a href="../resultats/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Résultats</a>
-        <a href="../gestion-mots-de-passe/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>Mots de passe</a>
-      </nav>
-      <div class="bas">
-        <nav aria-label="Compte">
-          <form action="/php/deconnexion.php" method="post" class="form-deconnexion"><input type="hidden" name="csrf" value="<?= jetonSession() ?>"><input type="hidden" name="espace" value="admin"><button type="submit" class="sortie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Déconnexion</button></form>
-        </nav>
-      </div>
-    </aside>
-    <div class="fond-menu" id="fond-menu"></div>
-    <div class="zone">
-    <div class="topbar">
-      <button type="button" class="burger" id="burger" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-      <span class="titre">Tirage</span>
-    </div>
-
-  <main class="tirage">
+<?php $pageAdmin = 'tirage'; $titreAdmin = 'Tirage'; require __DIR__ . '/../php/includes/navigation-admin.php'; ?>
+  <main id="contenu-admin" tabindex="-1" class="tirage">
 
     <details class="regles" open>
       <summary>Règles du tirage à garder en tête</summary>
@@ -48,7 +27,7 @@
     </details>
 
     <div class="entete">
-      <h2>Conduite de la cérémonie</h2>
+      <h1>Conduite de la cérémonie</h1>
       <div class="action">
         <button type="button" class="pastille" id="ouvrir-projection" disabled>Préparer la projection</button>
         <a id="lien-projection" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la projection</a>
@@ -57,12 +36,45 @@
     <p class="compteurs"><strong id="nb-tires">0</strong> / <strong id="nb-total">0</strong> associations révélées</p>
     <div class="progression" aria-hidden="true"><div id="barre"></div></div>
     <div class="bilan-options" id="bilan-options"></div>
-    <div class="action">
+    <div class="action" role="group" aria-label="Commandes du tirage">
       <button type="button" class="btn-tirage" id="btn-suivant" data-csrf="<?= jetonSession() ?>" disabled>Présenter le filleul</button>
       <button type="button" class="pastille" id="btn-pause" disabled>Pause</button>
       <button type="button" class="pastille" id="btn-rejouer" disabled>Rejouer</button>
-      <label>Révélation <select id="rythme"><option value="manuel">Manuelle</option><option value="ceremonie">Après 3 secondes</option><option value="rapide">Après 1,5 seconde</option></select></label>
     </div>
+    <form id="parametres-tirage" class="parametres-tirage">
+      <fieldset id="reglages-tirage" disabled>
+        <legend>Mode automatique et son</legend>
+        <div class="delais-tirage">
+          <div class="delai-tirage">
+            <label for="delai-revelation">Du filleul au parrain ou à la marraine</label>
+            <div><input id="delai-revelation" type="number" min="1" max="10" step="1" value="3" aria-describedby="unite-revelation" required> <span id="unite-revelation">secondes</span></div>
+          </div>
+          <div class="delai-tirage">
+            <label for="delai-paires">Entre deux paires</label>
+            <div><input id="delai-paires" type="number" min="1" max="10" step="1" value="5" aria-describedby="unite-paires" required> <span id="unite-paires">secondes</span></div>
+          </div>
+        </div>
+        <label class="reglage-son"><input type="checkbox" id="son-revelation"> Jouer un son à chaque révélation</label>
+        <div class="reglages-audio" id="reglages-audio" hidden>
+          <label for="fichier-son">Son personnalisé (facultatif)</label>
+          <input id="fichier-son" type="file" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg">
+          <button type="button" class="pastille" id="ecouter-son">Écouter le son</button>
+          <p id="etat-son" role="status">Carillon intégré</p>
+        </div>
+        <button type="submit" class="pastille">Enregistrer les réglages</button>
+      </fieldset>
+      <button type="button" class="btn-tirage" id="btn-auto" disabled>Lancer le tirage automatique</button>
+    </form>
+    <dialog id="lancement-tirage" aria-labelledby="titre-lancement">
+      <h2 id="titre-lancement">Lancer le tirage</h2>
+      <p id="resume-lancement"></p>
+      <p id="erreur-lancement" role="alert"></p>
+      <div class="action">
+        <button type="button" class="btn-tirage" id="lancer-avec-projection">Lancer et ouvrir la projection</button>
+        <button type="button" class="pastille" id="lancer-sans-projection">Lancer sans projection</button>
+        <button type="button" class="pastille" id="annuler-lancement">Annuler</button>
+      </div>
+    </dialog>
     <p id="etat-tirage" role="status"></p>
     <p id="apercu-tirage" aria-live="polite"></p>
     <a id="lien-resultats" href="../resultats/" hidden>Voir les résultats</a>
