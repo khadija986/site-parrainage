@@ -14,7 +14,7 @@ header('Cache-Control: no-store');
 // s'affiche depuis n'importe quelle page du site (sinon le navigateur la cherche dans /espace/uploads/)
 function cheminPhoto(array $personne): array
 {
-    $personne['photo'] = '/' . ltrim((string) $personne['photo'], '/');
+    $personne['photo'] = urlPhoto((string) $personne['photo']);
     return $personne;
 }
 

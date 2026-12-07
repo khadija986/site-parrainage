@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         'role' => $participant['role'],
         'sous_departement' => $participant['sous_departement'],
         // chemin absolu depuis la racine du site : la page /profil/ en a besoin pour afficher l'image
-        'photo' => (string) $participant['photo'] !== '' ? '/' . ltrim((string) $participant['photo'], '/') : '',
+        'photo' => (string) $participant['photo'] !== '' ? urlPhoto((string) $participant['photo']) : '',
         'csrf' => profilJetonCsrf(),                 // jamais de mot de passe dans cette réponse
     ], JSON_UNESCAPED_UNICODE);
     exit;

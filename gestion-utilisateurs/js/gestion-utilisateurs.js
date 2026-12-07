@@ -138,7 +138,7 @@ function afficher() {
         supprimerBtn.onclick = () => supprimer(p.id);
 
         const photo = document.createElement("img");
-        photo.src = "/" + (p.photo || "uploads/defaut.svg");
+        photo.src = "../" + (p.photo || "uploads/defaut.svg");
         photo.alt = "";
         photo.width = 40;
         photo.height = 40;

@@ -38,7 +38,7 @@ try {
     foreach ($resultats as &$ligne) {
         foreach (['photo_filleul', 'photo_parrain'] as $cle) {
             if (!empty($ligne[$cle])) {
-                $ligne[$cle] = '/' . ltrim((string) $ligne[$cle], '/');
+                $ligne[$cle] = urlPhoto((string) $ligne[$cle]);
             }
         }
     }

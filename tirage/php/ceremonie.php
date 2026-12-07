@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../php/includes/auth.php';
+
 function lireCeremonie(PDO $db, bool $verrou = false): array
 {
     $etat = $db->query('SELECT * FROM ceremonie WHERE id = 1' . ($verrou ? ' FOR UPDATE' : ''))->fetch();
@@ -61,7 +63,7 @@ function profilProjection(array $ligne, string $prefixe): array
         'nom' => $ligne[$prefixe . '_nom'],
         'role' => $ligne[$prefixe . '_role'],
         'photo' => preg_match('~^uploads/(?:[a-f0-9]{32}\.(?:jpg|png|webp)|defaut\.svg)$~D', $photo)
-            ? '/' . $photo : '/uploads/defaut.svg',
+            ? urlPhoto($photo) : urlPhoto('uploads/defaut.svg'),
     ];
 }
 

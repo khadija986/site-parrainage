@@ -67,3 +67,5 @@ button, input, select { font-family: inherit; }
 
 .form-deconnexion { margin: 0; display: flex; }
 .form-deconnexion button { width: 100%; border: 0; background: transparent; box-shadow: none; text-align: left; cursor: pointer; }
+
+.sidebar nav button { justify-content: flex-start; color: #c3d3e8; border-radius: 12px; }

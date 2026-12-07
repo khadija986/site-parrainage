@@ -23,9 +23,9 @@ function remplir(id, personne) {
   }
   photo.onerror = () => {
     photo.onerror = null;
-    photo.src = "/uploads/defaut.svg";
+    photo.src = "../uploads/defaut.svg";
   };
-  const source = personne.photo || "/uploads/defaut.svg";
+  const source = personne.photo || "../uploads/defaut.svg";
   if (photo.getAttribute("src") !== source) photo.src = source;
   photo.hidden = false;
   nom.textContent = personne.prenom + " " + personne.nom;

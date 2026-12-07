@@ -1,14 +1,19 @@
 <?php
-// RÉPARATION DE LA BASE (à lancer une fois, depuis un terminal, jamais depuis le navigateur) :
+// RÉPARATION DE LA BASE (à lancer une fois ; à supprimer avant toute mise en ligne) :
 //   C:\xampp\php\php.exe php\dev\reparer-base.php
 // - crée les tables / colonnes manquantes (revelation, ceremonie, demande_mot_de_passe, colonnes de participant) ;
 // - hache avec password_hash() tous les mots de passe encore en clair (administrateur et participant) ;
 // - crée le compte admin 770000000 / admin1234 si la table administrateur est vide (à changer ensuite dans « Mon compte »).
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli') {
+// Autorisé : terminal, ou navigateur ouvert sur CETTE machine (http://localhost/php/dev/reparer-base.php).
+$local = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+if (PHP_SAPI !== 'cli' && !$local) {
     http_response_code(403);
-    exit('À lancer en ligne de commande uniquement.');
+    exit('Accès refusé.');
+}
+if (PHP_SAPI !== 'cli') {
+    header('Content-Type: text/plain; charset=utf-8');
 }
 
 require __DIR__ . '/../config/db.php';
