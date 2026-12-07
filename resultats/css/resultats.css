@@ -4,10 +4,10 @@
 
 .outils { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
 
-.onglets { flex: 1 1 25rem; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #fbe5ea; border-radius: 24px; }
+.onglets { flex: 1 1 25rem; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #eef4f8; border-radius: 24px; }
 .onglet { margin: 0; flex: 1 1 auto; min-width: 0; max-width: 100%; overflow-wrap: anywhere; text-align: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; box-shadow: none; padding: 9px 12px; }
-.onglet:hover { background: #fcf9fa; }
-.onglet.actif { background: #d7c9d5; font-weight: 700; }
+.onglet:hover { background: #fbfbf9; }
+.onglet.actif { background: #cfdbe8; font-weight: 700; }
 
 .telechargements { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
 .telechargements button { margin: 0; max-width: 100%; justify-content: center; padding: 10px 14px; background: #e8eff7; }
@@ -20,8 +20,8 @@
 @media (min-width: 700px) { .liste { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1100px) { .liste { grid-template-columns: repeat(3, 1fr); } }
 
-.famille { padding: 16px; border-radius: 14px; box-shadow: 0 5px 18px rgba(68, 8, 20, 0.12); break-inside: avoid; }
-.parrain { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid #f2d9df; }
+.famille { padding: 16px; border-radius: 14px; box-shadow: 0 5px 18px rgba(18, 36, 74, 0.12); break-inside: avoid; }
+.parrain { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid #e3e8ee; }
 .parrain strong, .filleul span { display: block; line-height: 1.25; overflow-wrap: anywhere; }
 .parrain small { opacity: 0.75; font-size: 0.78rem; }
 .filleuls { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
@@ -31,9 +31,9 @@
 .avatar {
   flex: none; width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
   display: flex; align-items: center; justify-content: center;
-  background:#f2d9df; color: #440814; font-weight: 700;
+  background:#e3e8ee; color: #12244a; font-weight: 700;
 }
-.filleul .avatar { display: flex; width: 36px; height: 36px; font-size: 0.78rem; background: #FFE9EF; }
+.filleul .avatar { display: flex; width: 36px; height: 36px; font-size: 0.78rem; background: #e6f7f4; }
 
 @media print {
   .sidebar, .topbar, .outils, .demo, .fond-menu { display: none; }

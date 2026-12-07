@@ -34,6 +34,15 @@ try {
     ";
 
     $resultats = $db->query($sql)->fetchAll();
+    // La base garde « uploads/xxx.jpg » : on ajoute « / » pour que la photo s'affiche depuis /resultats/.
+    foreach ($resultats as &$ligne) {
+        foreach (['photo_filleul', 'photo_parrain'] as $cle) {
+            if (!empty($ligne[$cle])) {
+                $ligne[$cle] = '/' . ltrim((string) $ligne[$cle], '/');
+            }
+        }
+    }
+    unset($ligne);
     $bilan = $db->query("SELECT COUNT(*) AS total, COUNT(r.telephone_filleul) AS tires
         FROM participant f LEFT JOIN revelation r ON r.telephone_filleul = f.telephone AND r.revelee = 1
         WHERE f.role = 'filleul'")->fetch();

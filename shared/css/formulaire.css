@@ -18,9 +18,9 @@ input[type="text"], input[type="tel"], input[type="password"] {
   background: var(--blanc); border: 1.5px solid var(--bordure); border-radius: 16px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-input::placeholder { color: #c9b3a6; }
-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(184, 110, 81, 0.18); }
-input[readonly] { background: #f6efe9; color: var(--texte-doux); }
+input::placeholder { color: #9aa8bb; }
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(15, 35, 71, 0.18); }
+input[readonly] { background: #eef2f5; color: var(--texte-doux); }
 
 /* Bouton œil (afficher / masquer le mot de passe) */
 .saisie.avec-oeil input { padding-right: 42px; }
@@ -52,8 +52,8 @@ input[readonly] { background: #f6efe9; color: var(--texte-doux); }
   background: var(--blanc); border: 1.5px dashed var(--icone); border-radius: 16px; cursor: pointer;
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
-.photo:hover { border-color: var(--accent); background: #fffaf6; }
-.photo:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(184, 110, 81, 0.18); }
+.photo:hover { border-color: var(--accent); background: #f4faf9; }
+.photo:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(15, 35, 71, 0.18); }
 .photo-cercle {
   flex: none; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
   overflow: hidden; border-radius: 50%; background: var(--peche); color: var(--accent-fonce); box-shadow: 0 0 0 2px var(--icone);
@@ -68,8 +68,8 @@ input[readonly] { background: #f6efe9; color: var(--texte-doux); }
 .cache { position: absolute; bottom: 0; left: 50%; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 /* Messages */
-#message { margin: 0 0 12px; padding: 8px 12px; border-radius: 14px; background: #fdecea; color: var(--erreur); font-size: 0.82rem; font-weight: 500; text-align: center; }
-#message.ok { background: #e8f4ec; color: var(--succes); }
+#message { margin: 0 0 12px; padding: 8px 12px; border-radius: 14px; background: #fdecef; color: var(--erreur); font-size: 0.82rem; font-weight: 500; text-align: center; }
+#message.ok { background: #e6f7f4; color: var(--succes); }
 #message:empty { display: none; }
 
 @media (max-height: 700px) { .champ, .photo, .choix { margin-bottom: 9px; } }
@@ -80,3 +80,18 @@ input[readonly] { background: #f6efe9; color: var(--texte-doux); }
   .photo { padding: 6px 12px; }
   .photo-cercle { width: 42px; height: 42px; }
 }
+
+/* ---- Design marine : champs larges, arrondis, ombre douce ---- */
+.etiquette, .choix legend { font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+input[type="text"], input[type="tel"], input[type="password"] {
+  padding: 16px 14px 16px 44px; border: 1px solid var(--bordure); border-radius: 18px; box-shadow: 0 6px 18px rgba(18, 36, 74, 0.08);
+}
+input:focus { border-color: var(--turquoise); box-shadow: 0 0 0 4px rgba(111, 211, 196, 0.3); }
+.saisie > svg { left: 15px; }
+.oeil:focus-visible, .choix label:has(input:focus-visible) { outline-color: var(--turquoise); }
+.choix label { border-radius: 18px; box-shadow: 0 6px 18px rgba(18, 36, 74, 0.06); }
+.choix label:has(input:checked) { background: var(--peche); border-color: var(--turquoise); color: var(--accent); }
+.photo { border-radius: 18px; border-color: var(--icone); }
+.photo:hover, .photo:focus-within { border-color: var(--turquoise); }
+.photo:focus-within { box-shadow: 0 0 0 4px rgba(111, 211, 196, 0.3); }
+.photo-cercle { background: var(--peche); color: var(--accent); }

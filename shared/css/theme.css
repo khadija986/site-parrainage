@@ -2,18 +2,19 @@
    Polices à charger dans chaque page : Lora 700 + Poppins 400/500/600 (Google Fonts). */
 
 :root {
-  --fond: #e9e2dc;
-  --carte: #fbf5ef;
+  --fond: #fbfbf9;
+  --carte: #ffffff;
   --blanc: #ffffff;
-  --cacao: #4a3329;
-  --texte-doux: #86695a;
-  --accent: #b86e51;
-  --accent-fonce: #a35d42;
-  --peche: #f3dccd;
-  --bordure: #ecd9cc;
-  --icone: #c08a72;
-  --erreur: #b03a2e;
-  --succes: #3d7a4f;
+  --cacao: #12244a;
+  --texte-doux: #6b7a90;
+  --accent: #0f2347;
+  --accent-fonce: #1e4060;
+  --turquoise: #6fd3c4;
+  --peche: #e6f7f4;
+  --bordure: #e3e8ee;
+  --icone: #7d93ad;
+  --erreur: #c0394f;
+  --succes: #1b7f71;
 }
 
 * { box-sizing: border-box; }
@@ -26,7 +27,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+  font-family: "Segoe UI", "Inter", system-ui, sans-serif;
   color: var(--cacao);
   background-color: var(--fond);
 }
@@ -47,11 +48,11 @@ form {
   padding: 20px;
   background: var(--carte);
   border-radius: 28px;
-  box-shadow: 0 18px 40px rgba(110, 70, 50, 0.16);
+  box-shadow: 0 18px 40px rgba(18, 36, 74, 0.16);
 }
 
 h1 {
-  font-family: "Lora", Georgia, serif;
+  font-family: "Segoe UI", "Inter", system-ui, sans-serif;
   font-weight: 700;
   font-size: clamp(1.5rem, 6.4vw, 2rem);
   line-height: 1.15;
@@ -61,7 +62,7 @@ h1 {
 }
 
 h2 {
-  font-family: "Lora", Georgia, serif;
+  font-family: "Segoe UI", "Inter", system-ui, sans-serif;
   font-size: 1.15rem;
   margin: 0 0 8px;
 }
@@ -116,10 +117,10 @@ h2 {
   display: block; width: 100%; padding: 14px; border: none; border-radius: 999px;
   font-family: inherit; font-size: 1rem; font-weight: 600; text-align: center; text-decoration: none;
   color: var(--blanc); background: var(--accent);
-  box-shadow: 0 8px 18px rgba(184, 110, 81, 0.35); cursor: pointer;
+  box-shadow: 0 8px 18px rgba(15, 35, 71, 0.35); cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
-.bouton:hover { background: var(--accent-fonce); transform: translateY(-2px); box-shadow: 0 12px 22px rgba(184, 110, 81, 0.42); }
+.bouton:hover { background: var(--accent-fonce); transform: translateY(-2px); box-shadow: 0 12px 22px rgba(15, 35, 71, 0.42); }
 .bouton:active { transform: none; }
 .bouton + .bouton { margin-top: 10px; }
 
@@ -127,7 +128,7 @@ h2 {
   color: var(--accent-fonce); background: var(--blanc);
   border: 1.5px solid var(--bordure); box-shadow: none;
 }
-.bouton.clair:hover { background: #fffaf6; border-color: var(--accent); }
+.bouton.clair:hover { background: #f4faf9; border-color: var(--accent); }
 
 .bouton.whatsapp { background: #1f8f4e; box-shadow: 0 8px 18px rgba(31, 143, 78, 0.35); }
 .bouton.whatsapp:hover { background: #197a42; }
@@ -180,3 +181,47 @@ h2 {
   font-size: 0.75rem; font-weight: 600; color: var(--accent-fonce);
   background: var(--peche); border-radius: 999px;
 }
+
+/* =====================================================================
+   Design marine / turquoise / blanc : panneau marine + partie blanche
+   ===================================================================== */
+h1, h2 { letter-spacing: -0.03em; }
+h1 { font-weight: 800; }
+.bouton:focus-visible, .retour:focus-visible, .lien:focus-visible { outline-color: var(--turquoise); }
+.carte { border: 1px solid var(--bordure); box-shadow: 0 10px 30px rgba(18, 36, 74, 0.08); }
+
+.panneau {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 0.8rem;
+  padding: 24px clamp(20px, 6vw, 64px);
+  background: radial-gradient(circle at 12% 92%, #1e4060, transparent 55%), #0f2347; color: #dfe8f5;
+}
+.panneau::after { content: ""; position: absolute; width: 520px; height: 520px; left: -150px; top: 18%; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 50%; pointer-events: none; }
+.panneau > * { position: relative; z-index: 1; }
+.panneau .oeil-titre { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--turquoise); }
+.panneau .texte { margin: 0; max-width: 28ch; font-size: 1.1rem; line-height: 1.6; }
+
+body.scindee { display: grid; grid-template-columns: 1fr; align-items: stretch; justify-content: stretch; gap: 0; padding: 0; min-height: 100dvh; }
+body.scindee .contenu {
+  width: 100%; max-width: 640px; margin: 0 auto; padding: 28px clamp(20px, 6vw, 64px) 40px;
+  display: flex; flex-direction: column; justify-content: center; animation: none;
+}
+body.scindee .contenu .carte, body.scindee form { padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+body.scindee h1, body.scindee .intro, body.scindee .pied { text-align: left; }
+body.scindee h1 { font-size: clamp(1.8rem, 4.4vw, 2.5rem); }
+body.scindee .intro { margin-bottom: 20px; }
+body.scindee .duo { margin: 0 0 12px; }
+body.scindee .badge { margin: 0 0 10px; padding: 0; background: none; border-radius: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+@media (min-width: 860px) {
+  body.scindee { grid-template-columns: 1fr 1fr; }
+  body.scindee .panneau { position: sticky; top: 0; align-self: start; height: 100dvh; padding: 48px clamp(32px, 5vw, 72px); }
+  body.scindee .panneau .texte { font-size: 1.3rem; }
+}
+@media (max-width: 859px) { .panneau .texte { font-size: 1rem; } .panneau { padding-block: 20px; } }
+
+/* Boutons : marine, ronds */
+.bouton { background: var(--accent); box-shadow: 0 8px 18px rgba(15, 35, 71, 0.3); }
+.bouton:hover { background: var(--accent-fonce); box-shadow: 0 12px 22px rgba(15, 35, 71, 0.36); }
+.bouton.clair { color: var(--accent); background: var(--blanc); border: 1.5px solid var(--bordure); box-shadow: none; }
+.bouton.clair:hover { background: #f4faf9; border-color: var(--turquoise); }
+.etapes li:not(:last-child)::before { background: var(--bordure); }
+.icone { background: var(--peche); color: var(--accent); }

@@ -1,197 +1,49 @@
-/* PAGE DE CONNEXION : disposition en panneau coloré (titre à gauche, carte de connexion à droite).
-   Le HTML n'est pas modifié. */
-*{
-    box-sizing: border-box;
+/* Connexion admin : panneau marine à gauche, partie blanche à droite. */
+* { box-sizing: border-box; }
+html { min-height: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 1fr;
+  font-family: "Segoe UI", "Inter", system-ui, sans-serif; color: #12244a; background: #fbfbf9;
 }
-html{
-    min-height: 100vh;
-    display: flex;
-    padding: 24px;
-    background: #FFE9EF;
-}
-/* le body devient le grand panneau arrondi du modèle */
-body{
-    margin: auto;
-    width: min(1000px, 100%);
-    min-height: 520px;
-    padding: 56px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    column-gap: 48px;
-    align-items: center;
-    overflow: hidden;
-    border-radius: 24px;
-    color: #440814;
-    /* deux grands cercles clairs décoratifs + dégradé */
-    background:
-        radial-gradient(circle at 15% 108%, rgba(255, 255, 255, 0.28) 0 150px, transparent 151px),
-        radial-gradient(circle at 88% -8%, rgba(255, 255, 255, 0.22) 0 180px, transparent 181px),
-        linear-gradient(135deg, #FF9CB5, #FC809F);
-    box-shadow: 0 25px 50px rgba(68, 8, 20, 0.15);
-}
+.oeil { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #6fd3c4; }
+.oeil.sombre { color: #12244a; }
 
-/* ----- colonne de gauche : titre (+ petit texte que tu pourras ajouter juste après) ----- */
-#h1_login{
-    grid-column: 1;
-    grid-row: 1;
-    align-self: end;
-    margin: 0 0 12px;
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-    font-size: clamp(2rem, 4vw, 2.8rem);
-    font-weight: 700;
-    letter-spacing: 1px;
-    line-height: 1.15;
-    text-align: left;
-    color: #440814;
+.panneau {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 1rem;
+  padding: 28px clamp(20px, 6vw, 64px);
+  background: radial-gradient(circle at 12% 92%, #1e4060, transparent 55%), #0f2347; color: #dfe8f5;
 }
-/* un <p> placé juste sous le h1 viendra se ranger tout seul sous le titre */
-body > p{
-    grid-column: 1;
-    grid-row: 2;
-    align-self: start;
-    max-width: 38ch;
-    margin: 0;
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-    line-height: 1.6;
-    color: rgba(68, 8, 20, 0.85);
-}
+.panneau::after { content: ""; position: absolute; width: 560px; height: 560px; left: -160px; top: 20%; border: 1px solid rgba(255, 255, 255, .08); border-radius: 50%; pointer-events: none; }
+.panneau .texte { margin: 0; max-width: 28ch; font-size: 1.2rem; line-height: 1.6; }
 
-/* ----- colonne de droite : carte de connexion blanche ----- */
-form{
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    justify-self: end;
-    width: 100%;
-    max-width: 380px;
-    padding: 34px 30px;
-    border-radius: 20px;
-    background-color: #FFFFFF;
-    box-shadow: 0 10px 30px rgba(68, 8, 20, 0.2);
-    animation: apparition 1.5s ease-out;
+.droite { display: flex; flex-direction: column; justify-content: center; gap: .9rem; padding: 32px clamp(20px, 6vw, 64px) 40px; max-width: 640px; width: 100%; }
+h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.sous { margin: 0 0 .4rem; color: #6b7a90; }
+form { display: grid; gap: 1rem; margin: 0; }
+.champ { display: grid; gap: .4rem; }
+label { font-weight: 700; font-size: .92rem; }
+input {
+  width: 100%; padding: 1rem 1.2rem; border: 1px solid #e3e8ee; border-radius: 18px; background: #fff;
+  font: inherit; font-size: 1rem; color: #12244a; box-shadow: 0 6px 18px rgba(18, 36, 74, .08);
 }
-.message-erreur {
-    color: #dc2626;
-    background-color: #fef2f2;
-    border: 1px solid #fecaca;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 15px;
-    font-size: 14px;
+input::placeholder { color: #9aa8bb; }
+input:focus { outline: none; border-color: #6fd3c4; box-shadow: 0 0 0 4px rgba(111, 211, 196, .3); }
+#connect {
+  width: 100%; margin-top: .4rem; padding: 1rem; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 700; color: #fff; background: #0f2347; box-shadow: 0 8px 18px rgba(15, 35, 71, .3);
+  transition: background .2s ease, transform .2s ease;
 }
-form h2{
-    margin: 0 0 22px;
-    text-align: left;
-    font-size: 1.9rem;
-    letter-spacing: 1px;
-    color: #641324;
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-}
-.champ{
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    margin: 0 0 16px;
-    text-align: left;
-}
-label{
-    margin-bottom: 6px;
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-    font-size: 0.9rem;
-    color: #440814;
-}
-input{
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #FF9CB5;
-    border-radius: 8px;
-    background: #FFFFFF;
-    font-size: 0.95rem;
-}
-input:focus{
-    outline: none;
-    border-color: #FC809F;
-    box-shadow: 0 0 0 3px rgba(252, 128, 159, 0.25);
-}
-#connect{
-    display: block;
-    width: 100%;
-    margin: 26px 0 0;
-    padding: 13px;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-weight: 600;
-    letter-spacing: 1px;
-    color: #440814;
-    background: linear-gradient(90deg, #FC809F, #FF9CB5);
-    box-shadow: 0 6px 14px rgba(252, 128, 159, 0.5);
-    transition: 0.3s;
-}
-#connect:hover{
-    color: #FFE9EF;
-    background: #440814;
-}
-#connect:active{
-    transform: scale(0.97);
-}
-@keyframes apparition{
-    from{
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to{
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
+#connect:hover { background: #1e4060; transform: translateY(-2px); }
+#connect:active { transform: none; }
+#connect:focus-visible, .retour a:focus-visible { outline: 3px solid #6fd3c4; outline-offset: 3px; }
+.message-erreur { margin: 0; padding: 12px 14px; border: 1px solid #f4c3cb; border-radius: 14px; background: #fdecef; color: #c0394f; font-size: .9rem; }
+.retour { margin: .6rem 0 0; font-size: .9rem; }
+.retour a { color: #1e4060; font-weight: 600; text-decoration: none; }
+.retour a:hover { text-decoration: underline; }
 
-/* ----- grands écrans ----- */
-@media(min-width: 1400px){
-    body{
-        width: 1150px;
-        min-height: 600px;
-        padding: 70px;
-    }
-    #h1_login{
-        font-size: 3.2rem;
-    }
-    form{
-        max-width: 420px;
-    }
+@media (min-width: 860px) {
+  body { grid-template-columns: 1fr 1fr; }
+  .panneau { padding: 48px clamp(32px, 5vw, 72px); }
+  .droite { margin-inline: auto; }
 }
-
-/* ----- tablettes et téléphones : tout s'empile ----- */
-@media(max-width: 800px){
-    html{
-        padding: 12px;
-    }
-    body{
-        min-height: 0;
-        padding: 36px 22px;
-        grid-template-columns: 1fr;
-        grid-template-rows: none;
-        row-gap: 14px;
-    }
-    #h1_login{
-        grid-row: auto;
-        align-self: auto;
-        margin: 0;
-        text-align: center;
-        font-size: 2rem;
-    }
-    body > p{
-        grid-row: auto;
-        max-width: none;
-        text-align: center;
-    }
-    form{
-        grid-column: 1;
-        grid-row: auto;
-        justify-self: stretch;
-        max-width: none;
-        margin-top: 14px;
-        padding: 28px 20px;
-    }
-}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

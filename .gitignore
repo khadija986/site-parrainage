@@ -6,3 +6,4 @@ php/config/codes.php
 uploads/*
 !uploads/defaut.svg
 !uploads/.gitkeep
+docs/liens-inscription.txt

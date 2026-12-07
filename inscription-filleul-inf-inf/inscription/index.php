@@ -5,14 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inscription filleul option INF</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../shared/css/theme.css">
   <link rel="stylesheet" href="../../shared/css/formulaire.css">
   <link rel="stylesheet" href="../css/inscription.css">
 </head>
-<body>
+<body class="scindee">
+  <aside class="panneau"><p class="oeil-titre">Programme de parrainage</p><p class="texte">Quelques informations suffisent pour créer ton profil filleul.</p></aside>
   <main class="contenu">
 
     <a class="retour" href="../accueil/" data-garde-code>

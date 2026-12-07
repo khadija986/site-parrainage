@@ -7,11 +7,11 @@ body.avec-barre { display: block; padding: 0; min-height: 100vh; }
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; justify-content: space-between;
   height: 60px; padding: 0 16px;
-  background: var(--carte); box-shadow: 0 2px 12px rgba(110, 70, 50, 0.12);
+  background: var(--carte); box-shadow: 0 2px 12px rgba(18, 36, 74, 0.12);
 }
 .appbar-logo {
   display: flex; align-items: center; gap: 8px;
-  font-family: "Lora", Georgia, serif; font-weight: 700; font-size: 1.1rem;
+  font-family: "Segoe UI", "Inter", system-ui, sans-serif; font-weight: 700; font-size: 1.1rem;
   color: var(--cacao); text-decoration: none;
 }
 .appbar-logo svg { width: 28px; height: 28px; color: var(--accent); }
@@ -32,7 +32,7 @@ body.avec-barre { display: block; padding: 0; min-height: 100vh; }
   position: fixed; z-index: 30; left: 0; right: 0; bottom: 0;
   display: grid; grid-template-columns: repeat(3, 1fr);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  background: var(--carte); box-shadow: 0 -4px 18px rgba(110, 70, 50, 0.16);
+  background: var(--carte); box-shadow: 0 -4px 18px rgba(18, 36, 74, 0.16);
 }
 .onglets-bas :is(a, button) {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -81,7 +81,7 @@ body.avec-barre .contenu { margin: 0 auto; padding: 20px 16px 110px; }
   .resume {
     position: sticky; top: 92px; display: flex; flex-direction: column; align-items: center; gap: 8px;
     padding: 24px 20px; text-align: center; background: var(--carte); border-radius: 28px;
-    box-shadow: 0 18px 40px rgba(110, 70, 50, 0.16);
+    box-shadow: 0 18px 40px rgba(18, 36, 74, 0.16);
   }
   .resume h2 { margin: 8px 0 0; font-size: 1.2rem; overflow-wrap: anywhere; }
   .resume .badge { margin: 0; }
@@ -90,3 +90,30 @@ body.avec-barre .contenu { margin: 0 auto; padding: 20px 16px 110px; }
 
 .form-deconnexion { margin: 0; display: flex; }
 .form-deconnexion button { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+
+/* ---- Design marine : barre du haut marine, panneau « mon compte » marine ---- */
+.appbar { background: #0f2347; box-shadow: 0 2px 12px rgba(18, 36, 74, 0.25); }
+.appbar-logo { color: #fff; }
+.appbar-logo svg { color: var(--turquoise); }
+.appbar-logo:focus-visible, .avatar-bouton:focus-visible { outline-color: var(--turquoise); }
+.avatar-mini { background: var(--peche); color: var(--accent); box-shadow: 0 0 0 2px var(--turquoise); }
+.onglets-bas { background: #fff; }
+.onglets-bas :is(a, button):hover { background: var(--peche); }
+.onglets-bas a[aria-current="page"] { color: var(--accent); background: var(--peche); }
+.onglets-bas :is(a, button):focus-visible { outline-color: var(--accent); }
+@media (min-width: 768px) {
+  .onglets-bas { background: transparent; }
+  .onglets-bas :is(a, button) { color: #c3d3e8; }
+  .onglets-bas :is(a, button):hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .onglets-bas a[aria-current="page"] { background: rgba(255, 255, 255, 0.14); color: #fff; box-shadow: inset 0 -3px 0 var(--turquoise); }
+  .onglets-bas button.sortie { color: #ffb3c2; }
+  .onglets-bas :is(a, button):focus-visible { outline-color: var(--turquoise); }
+}
+.photo-ronde { background: var(--peche); color: var(--accent); box-shadow: 0 0 0 3px var(--turquoise); }
+@media (min-width: 900px) {
+  .resume { background: radial-gradient(circle at 12% 92%, #1e4060, transparent 55%), #0f2347; color: #fff; box-shadow: 0 18px 40px rgba(18, 36, 74, 0.2); }
+  .resume .badge { color: var(--turquoise); background: rgba(255, 255, 255, 0.1); }
+  .resume .bouton.clair { color: #fff; background: transparent; border-color: rgba(255, 255, 255, 0.4); }
+  .resume .bouton.clair:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--turquoise); }
+}
+.form-deconnexion { padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }

@@ -1,11 +1,11 @@
-/* PALETTE ROSE : #FFE9EF / #FFC9D7 / #FFBCCD / #FF9CB5 / #FC809F + #440814 pour le texte */
+/* Palette : marine #0f2347, turquoise #6fd3c4, blanc cassé #fbfbf9, texte #12244a */
 * {
     box-sizing: border-box;
 }
 
 body {
-    background: #fbfafa;
-    color:#440814;
+    background: #fbfbf9;
+    color:#12244a;
     margin: 0;
     padding: 0;
     min-height: 100vh;
@@ -27,10 +27,10 @@ main h1,button {
 }
 
 button {
-    background: #f9b7c8;
-    color: #440814;
+    background: #cfdbe8;
+    color: #12244a;
     border: none;
-    box-shadow: 1px 1px 5px rgba(68, 8, 20, 0.35);
+    box-shadow: 1px 1px 5px rgba(18, 36, 74, 0.35);
     padding: 12px 18px;
     border-radius: 8px;
     cursor: pointer;
@@ -40,7 +40,7 @@ button:active{
     transform: scale(0.94);
 }
 
-button:hover { background: #FF9CB5; }
+button:hover { background: #6fd3c4; }
 
 .stats {
     display: grid;
@@ -50,24 +50,24 @@ button:hover { background: #FF9CB5; }
 }
 
 .stats > div, .carte {
-    background: #f2d9df;
+    background: #e3e8ee;
     padding: 22px;
     border-radius: 14px;
-    color: #440814;
-    box-shadow: 0 5px 18px rgba(68, 8, 20, 0.12);
+    color: #12244a;
+    box-shadow: 0 5px 18px rgba(18, 36, 74, 0.12);
 }
 
-.stats p { color: rgba(68, 8, 20, 0.7); margin-bottom: 12px; }
+.stats p { color: rgba(18, 36, 74, 0.7); margin-bottom: 12px; }
 .stats h2 { font-size: 30px; }
 
 #recherche, form input, form select {
     width: 100%;
     padding: 13px;
     margin-bottom: 12px;
-    border: 1px solid #FF9CB5;
+    border: 1px solid #6fd3c4;
     border-radius: 8px;
     background: #FFFFFF;
-    outline-color: #FC809F;
+    outline-color: #5bc4b4;
 }
 
 #recherche { margin-bottom: 25px; }
@@ -81,11 +81,11 @@ button:hover { background: #FF9CB5; }
 .carte h3 {
     margin-bottom: 18px;
     padding-bottom: 12px;
-    border-bottom: 2px solid #53353d;
+    border-bottom: 2px solid #4a5b75;
 }
 
 .personne {
-    background: #faf0f3;
+    background: #f3f6f9;
     padding: 13px;
     border-radius: 9px;
     margin-bottom: 10px;
@@ -101,27 +101,27 @@ button:hover { background: #FF9CB5; }
 }
 
 /* le bouton Supprimer reste foncé pour se distinguer des autres boutons roses */
-.supprimer { background: #570d1c; color: #FFE9EF; }
-.supprimer:hover { background: #6b1a2e; }
+.supprimer { background: #0f2347; color: #e6f7f4; }
+.supprimer:hover { background: #0f2347; }
 
 #modal {
     box-sizing: border-box;
     width: min(27rem, calc(100% - 2rem));
     max-height: calc(100dvh - 2rem);
     padding: 0;
-    border: 1px solid #f5bac8;
+    border: 1px solid #cfdbe8;
     border-radius: 15px;
-    color: #440814;
-    background: #ffe9ef;
+    color: #12244a;
+    background: #e6f7f4;
     box-shadow: 0 10px 30px #0003;
 }
 
-#modal::backdrop { background: rgba(68, 8, 20, 0.6); }
+#modal::backdrop { background: rgba(18, 36, 74, 0.6); }
 #modal form { padding: 25px; }
 #modal h2 { margin: 0 0 20px; }
 #modal label { font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.annuler { background: #ffbccd; }
+.annuler { background: #d4efea; }
 
 #modal input,
 #modal select {
@@ -129,7 +129,7 @@ button:hover { background: #FF9CB5; }
     width: 100%;
     padding: 12px;
     margin: 4px 0 12px;
-    border: 1px solid #ae6479;
+    border: 1px solid #9fb0c8;
     border-radius: 8px;
 }
 
@@ -147,7 +147,7 @@ button:hover { background: #FF9CB5; }
 #photo { 
     background: #FFFFFF;
     padding: 12px;
-    border: 1px dashed #FC809F;
+    border: 1px dashed #5bc4b4;
     border-radius: 10px;
     cursor: pointer;
 }
@@ -165,8 +165,8 @@ button:hover { background: #FF9CB5; }
     width: 55px;
     height: 55px;
     border-radius: 50%;
-    background: #FC809F;
-    color: #440814;
+    background: #5bc4b4;
+    color: #12244a;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -191,7 +191,7 @@ button:hover { background: #FF9CB5; }
 
 /* Champ de recherche avec icône */
 .recherche { position: relative; margin-bottom: 25px; }
-.recherche svg { position: absolute; left: 13px; top: 15px; width: 18px; height: 18px; color: #FC809F; pointer-events: none; }
+.recherche svg { position: absolute; left: 13px; top: 15px; width: 18px; height: 18px; color: #5bc4b4; pointer-events: none; }
 .recherche #recherche { margin-bottom: 0; padding-left: 40px; }
 
 /* Case « peut recevoir plusieurs filleuls » (parrains uniquement) */

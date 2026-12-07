@@ -3,6 +3,17 @@
     <aside class="sidebar" id="sidebar">
       <button class="burger fermer-menu" id="fermer-menu" type="button" aria-label="Fermer le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       <div class="marque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Parrainage</span></div>
+      <?php
+        $introsAdmin = [
+          'gestion-utilisateurs' => ['Tableau de bord', 'Garde un œil sur les inscrits : parrains et filleuls, option par option.'],
+          'tirage' => ['Cérémonie', 'Lance le tirage en direct et suis chaque révélation depuis le pupitre.'],
+          'resultats' => ['Résultats', 'Chaque filleul avec son parrain ou sa marraine, prêt à exporter.'],
+          'gestion-mots-de-passe' => ['Mots de passe', 'Traite les demandes et envoie un mot de passe temporaire en un clic.'],
+          'admin-login/compte.php' => ['Mon compte', 'Change ton mot de passe administrateur en toute sécurité.'],
+        ];
+        $introAdmin = $introsAdmin[$pageAdmin] ?? ['Espace administration', 'Pilote le programme de parrainage.'];
+      ?>
+      <div class="intro-page"><p class="oeil"><?= htmlspecialchars($introAdmin[0], ENT_QUOTES, 'UTF-8') ?></p><p class="texte"><?= htmlspecialchars($introAdmin[1], ENT_QUOTES, 'UTF-8') ?></p></div>
       <nav aria-label="Navigation admin">
         <a href="/gestion-utilisateurs/"<?= $pageAdmin === 'gestion-utilisateurs' ? ' aria-current="page"' : '' ?>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Tableau de bord</a>
         <a href="/tirage/"<?= $pageAdmin === 'tirage' ? ' aria-current="page"' : '' ?>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>Tirage</a>
