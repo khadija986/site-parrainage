@@ -3,7 +3,6 @@ const suivant = obtenir("btn-suivant");
 const pause = obtenir("btn-pause");
 const rejouer = obtenir("btn-rejouer");
 const projection = obtenir("ouvrir-projection");
-const lienProjection = obtenir("lien-projection");
 const auto = obtenir("btn-auto");
 const parametres = obtenir("parametres-tirage");
 const delaiRevelation = obtenir("delai-revelation");
@@ -11,7 +10,6 @@ const delaiPaires = obtenir("delai-paires");
 const sonRevelation = obtenir("son-revelation");
 const lancement = obtenir("lancement-tirage");
 const erreurLancement = obtenir("erreur-lancement");
-const ouvrirAuLancement = obtenir("lancer-avec-projection");
 const choixSon = obtenir("fichier-son");
 const etatSon = obtenir("etat-son");
 const reset = obtenir("btn-reset");
@@ -24,6 +22,14 @@ const dernierNom = obtenir("apercu-tirage");
 let etat, occupe = false, minuterie = 0, reglagesModifies = false, autoEnErreur = false;
 let actionLancement, fenetreProjection, contexteAudio, sonPersonnalise, extraitEnCours;
 let chargementSon = false;
+const cleProjection = sessionStorage.getItem("cle-projection-locale")
+  || Array.from(crypto.getRandomValues(new Uint8Array(16)), octet => octet.toString(16).padStart(2, "0")).join("");
+sessionStorage.setItem("cle-projection-locale", cleProjection);
+const canalProjection = new BroadcastChannel("parrainage-projection-" + cleProjection);
+const urlProjection = "projection.html#local-" + cleProjection;
+canalProjection.addEventListener("message", ({ data }) => {
+  if (data === "etat" && etat?.scene) canalProjection.postMessage(etat.scene);
+});
 
 function contexteDuSon() {
   return contexteAudio ??= new AudioContext();
@@ -170,13 +176,17 @@ async function executer(operation, cible = message) {
     const precedent = etat?.scene;
     await operation();
     const scene = etat?.scene;
+    if (scene) canalProjection.postMessage(scene);
     if (precedent && scene.phase === "association" && !scene.pause && scene.son_revelation
         && (precedent.phase !== scene.phase || precedent.passage !== scene.passage || precedent.replay !== scene.replay)) {
       if (contexteAudio?.state === "running") jouerSon();
     }
   } catch (erreur) {
     if (erreur.statut === 409) {
-      try { etat = await requete("etat"); } catch { /* Garder le dernier état connu. */ }
+      try {
+        etat = await requete("etat");
+        canalProjection.postMessage(etat.scene);
+      } catch { /* Garder le dernier état connu. */ }
     }
     cible.textContent = erreur.message;
   } finally {
@@ -263,30 +273,24 @@ function preparerLancement(action) {
   const son = sonRevelation.checked ? (sonPersonnalise ? choixSon.files[0].name : "Carillon intégré") : "Sans son";
   obtenir("resume-lancement").textContent = mode + " · " + son;
   lancement.showModal();
-  if (lienProjection.hidden) {
-    ouvrirAuLancement.disabled = true;
-    executer(async () => {
-      try {
-        const { cle } = await requete("projection", {});
-        sessionStorage.setItem("cle-projection", cle);
-        presenterLien(cle);
-      } finally {
-        ouvrirAuLancement.disabled = lienProjection.hidden;
-      }
-    }, erreurLancement);
+}
+
+function ouvrirProjection() {
+  if (!fenetreProjection || fenetreProjection.closed) {
+    fenetreProjection = window.open(urlProjection, "_blank");
+    if (fenetreProjection) fenetreProjection.opener = null;
+  } else {
+    fenetreProjection.focus();
   }
+  return Boolean(fenetreProjection);
 }
 
 function confirmerLancement(avecProjection) {
   if (occupe) return;
   const nouvelleFenetre = avecProjection && (!fenetreProjection || fenetreProjection.closed);
-  if (nouvelleFenetre) {
-    fenetreProjection = window.open(lienProjection.href, "_blank");
-    if (!fenetreProjection) {
-      erreurLancement.textContent = "La fenêtre de projection a été bloquée. Autorise les fenêtres pour ce site ou lance sans projection.";
-      return;
-    }
-    fenetreProjection.opener = null;
+  if (avecProjection && !ouvrirProjection()) {
+    erreurLancement.textContent = "La fenêtre de projection a été bloquée. Autorise les fenêtres pour ce site ou lance sans projection.";
+    return;
   }
   if (sonRevelation.checked) {
     try {
@@ -300,9 +304,6 @@ function confirmerLancement(avecProjection) {
   executer(async () => {
     try {
       if (reglagesModifies) await enregistrerParametres();
-      if (avecProjection && !nouvelleFenetre) {
-        fenetreProjection.focus();
-      }
       etat = await requete(actionLancement, {});
       autoEnErreur = false;
       lancement.close();
@@ -324,21 +325,8 @@ document.addEventListener("keydown", evenement => {
   avancer();
 });
 
-function presenterLien(cle) {
-  lienProjection.href = "projection.html#" + cle;
-  lienProjection.hidden = false;
-  projection.textContent = "Renouveler le lien";
-}
-const cleProjection = sessionStorage.getItem("cle-projection");
-if (cleProjection) presenterLien(cleProjection);
 projection.addEventListener("click", () => {
-  if (!lienProjection.hidden && !confirm("Renouveler le lien et déconnecter les écrans existants ?")) return;
-  executer(async () => {
-    const { cle } = await requete("projection", {});
-    sessionStorage.setItem("cle-projection", cle);
-    presenterLien(cle);
-    lienProjection.focus();
-  });
+  message.textContent = ouvrirProjection() ? "" : "Autorise les fenêtres pour ce site pour ouvrir la projection.";
 });
 
 choixReset.addEventListener("change", afficher);

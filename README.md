@@ -22,7 +22,7 @@ Un dossier par page, avec `index.php` ou `index.html`, `css/` et `js/`. Les quat
 | `admin-login/`, `admin-login/compte.php` | Connexion administrateur et modification de son mot de passe | admin |
 | `gestion-utilisateurs/` | CRUD des participants | admin |
 | `gestion-mots-de-passe/` | Demandes de mot de passe oublié : mot de passe temporaire + envoi WhatsApp en un clic | admin |
-| `tirage/`, `tirage/projection.html` | Pupitre de tirage et écran de projection accessible par lien privé | admin et projection |
+| `tirage/`, `tirage/projection.html` | Pupitre de tirage et écran de projection sur le même ordinateur | admin et projection |
 | `shared/` | `css/theme.css` + `css/formulaire.css` (design commun), `js/formulaire.js` (validation, photo, œil), `js/config.js` (réglages) | |
 | `database/` · `docs/` | Base SQL · cahier des charges | |
 
@@ -62,7 +62,7 @@ Les mots de passe doivent être enregistrés avec `password_hash()` (colonnes en
 
 - `php/includes/auth.php` gère les sessions et les jetons CSRF. `php/includes/navigation-admin.php` est utilisé par les cinq écrans protégés. `php/routeur-local.php` filtre les chemins privés du serveur PHP local.
 - `tirage/php/api.php` accepte les commandes administrateur. `tirage/php/ceremonie.php` choisit et enregistre les associations côté serveur. `tirage/php/projection.php` diffuse l’état de la scène en lecture seule.
-- `tirage/js/tirage.js` pilote les étapes automatiques avec les échéances du serveur et joue le son. `tirage/js/projection.js` affiche la scène et son animation.
+- `tirage/js/tirage.js` pilote les étapes automatiques, joue le son et transmet la scène à la fenêtre de projection du même navigateur via BroadcastChannel. `tirage/js/projection.js` affiche la scène et son animation.
 
 ## Lancer le site en local
 

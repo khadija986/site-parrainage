@@ -8,6 +8,21 @@ let courant = null;
 let active = true;
 let generation = 0;
 let repriseVisuelle = 0;
+let canalProjection;
+
+function connecter() {
+  const cleLocale = /^local-([a-f0-9]{32})$/.exec(cle);
+  if (!cleLocale) {
+    actualiser();
+    return;
+  }
+  message.textContent = "En attente du pupitre de tirage";
+  canalProjection = new BroadcastChannel("parrainage-projection-" + cleLocale[1]);
+  canalProjection.addEventListener("message", ({ data }) => {
+    if (data?.phase) afficher(data);
+  });
+  canalProjection.postMessage("etat");
+}
 
 function remplir(id, personne) {
   const article = $(id);
@@ -105,7 +120,7 @@ async function actualiser() {
   try {
     const reponse = await fetch("php/projection.php", {
       headers: { Authorization: "Bearer " + cle },
-      credentials: "omit",
+      credentials: "same-origin",
       signal: AbortSignal.timeout(4500),
     });
     if (requete !== generation) return;
@@ -133,11 +148,12 @@ async function actualiser() {
 }
 
 window.addEventListener("hashchange", () => {
+  canalProjection?.close();
   cle = location.hash.slice(1);
   generation++;
   active = true;
   courant = null;
-  actualiser();
+  connecter();
 });
 
 $("plein-ecran").addEventListener("click", async () => {
@@ -152,4 +168,4 @@ $("plein-ecran").addEventListener("click", async () => {
 document.addEventListener("fullscreenchange", () => {
   $("plein-ecran").textContent = document.fullscreenElement ? "Quitter le plein écran" : "Plein écran";
 });
-actualiser();
+connecter();

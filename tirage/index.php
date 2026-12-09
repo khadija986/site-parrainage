@@ -29,8 +29,7 @@
     <div class="entete">
       <h1>Conduite de la cérémonie</h1>
       <div class="action">
-        <button type="button" class="pastille" id="ouvrir-projection" disabled>Préparer la projection</button>
-        <a id="lien-projection" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la projection</a>
+        <button type="button" class="pastille" id="ouvrir-projection" disabled>Ouvrir la projection</button>
       </div>
     </div>
     <p class="compteurs"><strong id="nb-tires">0</strong> / <strong id="nb-total">0</strong> associations révélées</p>
@@ -99,7 +98,7 @@
   </main>
     </div>
     </div>
-  <script src="js/tirage.js"></script>
+  <script src="js/tirage.js?v=projection-locale"></script>
     <script src="../shared/js/admin-nav.js"></script>
 </body>
 </html>
