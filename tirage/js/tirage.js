@@ -7,10 +7,10 @@ const auto = obtenir("btn-auto");
 const parametres = obtenir("parametres-tirage");
 const delaiRevelation = obtenir("delai-revelation");
 const delaiPaires = obtenir("delai-paires");
-const sonRevelation = obtenir("son-revelation");
 const lancement = obtenir("lancement-tirage");
 const erreurLancement = obtenir("erreur-lancement");
 const choixSon = obtenir("fichier-son");
+const ecouterSon = obtenir("ecouter-son");
 const etatSon = obtenir("etat-son");
 const reset = obtenir("btn-reset");
 const choixReset = obtenir("option-reset");
@@ -20,7 +20,7 @@ const message = obtenir("etat-tirage");
 const erreurReset = obtenir("erreur-reset");
 const dernierNom = obtenir("apercu-tirage");
 let etat, occupe = false, minuterie = 0, reglagesModifies = false, autoEnErreur = false;
-let actionLancement, fenetreProjection, contexteAudio, sonPersonnalise, extraitEnCours;
+let actionLancement, fenetreProjection, contexteAudio, sonPersonnalise, extraitEnCours, suspenseEnCours;
 let chargementSon = false;
 const cleProjection = sessionStorage.getItem("cle-projection-locale")
   || Array.from(crypto.getRandomValues(new Uint8Array(16)), octet => octet.toString(16).padStart(2, "0")).join("");
@@ -35,45 +35,47 @@ function contexteDuSon() {
   return contexteAudio ??= new AudioContext();
 }
 
-function jouerSon() {
+function arreterExtrait() {
+  const extrait = extraitEnCours;
+  extraitEnCours = null;
+  extrait?.stop();
+}
+
+function jouerSon(enBoucle = false) {
   const audio = contexteDuSon();
-  if (audio.state !== "running") return;
-  if (sonPersonnalise) {
-    extraitEnCours?.stop();
-    const extrait = audio.createBufferSource();
-    extrait.buffer = sonPersonnalise;
-    extrait.connect(audio.destination);
-    extrait.onended = () => {
-      if (extraitEnCours === extrait) extraitEnCours = null;
-      extrait.disconnect();
-    };
-    extraitEnCours = extrait;
-    extrait.start();
-    return;
-  }
-  [261.63, 329.63, 392, 523.25].forEach((frequence, index) => {
-    const note = audio.createOscillator();
-    const volume = audio.createGain();
-    const instant = audio.currentTime + index * .09;
-    note.frequency.value = frequence;
-    volume.gain.setValueAtTime(0, instant);
-    volume.gain.linearRampToValueAtTime(.055, instant + .035);
-    volume.gain.exponentialRampToValueAtTime(.001, instant + .36);
-    note.connect(volume).connect(audio.destination);
-    note.start(instant);
-    note.stop(instant + .37);
-  });
+  if (!sonPersonnalise || audio.state !== "running") return;
+  arreterExtrait();
+  const extrait = audio.createBufferSource();
+  extrait.buffer = sonPersonnalise;
+  extrait.loop = enBoucle;
+  extrait.connect(audio.destination);
+  extrait.onended = () => {
+    if (extraitEnCours === extrait) extraitEnCours = null;
+    extrait.disconnect();
+  };
+  extraitEnCours = extrait;
+  extrait.start();
+}
+
+function synchroniserSuspense(scene) {
+  const suspense = scene.phase === "filleul" && !scene.pause;
+  if (suspense === suspenseEnCours) return;
+  suspenseEnCours = suspense;
+  if (suspense && sonPersonnalise) jouerSon(true);
+  else arreterExtrait();
 }
 
 choixSon.addEventListener("change", async () => {
   const fichier = choixSon.files[0];
+  arreterExtrait();
   sonPersonnalise = null;
   chargementSon = false;
-  etatSon.textContent = "Carillon intégré";
+  ecouterSon.disabled = true;
+  etatSon.textContent = "Aucun son sélectionné.";
   if (!fichier) return;
   if (!/\.(mp3|wav|ogg)$/i.test(fichier.name) || fichier.size > 10 * 1024 * 1024) {
     choixSon.value = "";
-    etatSon.textContent = "Choisis un MP3, WAV ou OGG de 10 Mo maximum. Le carillon intégré reste disponible.";
+    etatSon.textContent = "Choisis un MP3, WAV ou OGG de 10 Mo maximum.";
     return;
   }
   chargementSon = true;
@@ -82,20 +84,23 @@ choixSon.addEventListener("change", async () => {
     const extrait = await contexteDuSon().decodeAudioData(await fichier.arrayBuffer());
     if (choixSon.files[0] !== fichier) return;
     sonPersonnalise = extrait;
+    ecouterSon.disabled = false;
     etatSon.textContent = fichier.name;
   } catch {
     if (choixSon.files[0] !== fichier) return;
-    etatSon.textContent = "Son illisible. Le carillon intégré sera utilisé.";
+    choixSon.value = "";
+    chargementSon = false;
+    etatSon.textContent = "Ce fichier audio ne peut pas être lu.";
   } finally {
     if (choixSon.files[0] === fichier) chargementSon = false;
   }
 });
 
-obtenir("ecouter-son").addEventListener("click", async () => {
-  if (chargementSon) return;
+ecouterSon.addEventListener("click", async () => {
+  if (chargementSon || !sonPersonnalise) return;
   try {
     await contexteDuSon().resume();
-    jouerSon();
+    jouerSon(Boolean(suspenseEnCours));
   } catch {
     etatSon.textContent = "Le navigateur ne peut pas lire le son.";
   }
@@ -125,9 +130,7 @@ function afficher() {
   if (!reglagesModifies) {
     delaiRevelation.value = etat.parametres.delai_revelation;
     delaiPaires.value = etat.parametres.delai_paires;
-    sonRevelation.checked = scene.son_revelation;
   }
-  obtenir("reglages-audio").hidden = !sonRevelation.checked;
   obtenir("reglages-tirage").disabled = occupe || automatique;
   auto.textContent = automatique ? "Arrêter le mode automatique" : "Lancer le tirage automatique";
   auto.disabled = occupe || (!automatique && (scene.phase === "fin" || !scene.total || (!complet && bloque)));
@@ -173,23 +176,19 @@ async function executer(operation, cible = message) {
   afficher();
   try {
     cible.textContent = "";
-    const precedent = etat?.scene;
     await operation();
-    const scene = etat?.scene;
-    if (scene) canalProjection.postMessage(scene);
-    if (precedent && scene.phase === "association" && !scene.pause && scene.son_revelation
-        && (precedent.phase !== scene.phase || precedent.passage !== scene.passage || precedent.replay !== scene.replay)) {
-      if (contexteAudio?.state === "running") jouerSon();
-    }
   } catch (erreur) {
     if (erreur.statut === 409) {
       try {
         etat = await requete("etat");
-        canalProjection.postMessage(etat.scene);
       } catch { /* Garder le dernier état connu. */ }
     }
     cible.textContent = erreur.message;
   } finally {
+    if (etat?.scene) {
+      synchroniserSuspense(etat.scene);
+      canalProjection.postMessage(etat.scene);
+    }
     occupe = false;
     afficher();
     programmer();
@@ -233,13 +232,11 @@ pause.addEventListener("click", () => executer(async () => {
 rejouer.addEventListener("click", () => executer(async () => { etat = await requete("rejouer", {}); }));
 parametres.addEventListener("input", evenement => {
   if (evenement.target !== choixSon) reglagesModifies = true;
-  obtenir("reglages-audio").hidden = !sonRevelation.checked;
 });
 async function enregistrerParametres() {
   etat = await requete("parametrer", {
     delai_revelation: delaiRevelation.value,
     delai_paires: delaiPaires.value,
-    son_revelation: sonRevelation.checked ? "1" : "0",
   });
   reglagesModifies = false;
 }
@@ -263,14 +260,14 @@ auto.addEventListener("click", () => {
 
 function preparerLancement(action) {
   if (!parametres.reportValidity()) return;
-  if (chargementSon && sonRevelation.checked) {
+  if (chargementSon) {
     message.textContent = "Attends la fin du chargement du son.";
     return;
   }
   actionLancement = action;
   erreurLancement.textContent = "";
   const mode = action === "lancer_auto" ? "Tirage automatique" : "Tirage manuel";
-  const son = sonRevelation.checked ? (sonPersonnalise ? choixSon.files[0].name : "Carillon intégré") : "Sans son";
+  const son = sonPersonnalise ? choixSon.files[0].name : "Sans son de suspense";
   obtenir("resume-lancement").textContent = mode + " · " + son;
   lancement.showModal();
 }
@@ -292,9 +289,12 @@ function confirmerLancement(avecProjection) {
     erreurLancement.textContent = "La fenêtre de projection a été bloquée. Autorise les fenêtres pour ce site ou lance sans projection.";
     return;
   }
-  if (sonRevelation.checked) {
+  arreterExtrait();
+  if (sonPersonnalise) {
     try {
-      contexteDuSon().resume().catch(() => {
+      contexteDuSon().resume().then(() => {
+        if (suspenseEnCours && !extraitEnCours) jouerSon(true);
+      }).catch(() => {
         etatSon.textContent = "Le navigateur n’a pas activé le son. Essaie le bouton Écouter le son.";
       });
     } catch {

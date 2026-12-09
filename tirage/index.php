@@ -53,12 +53,11 @@
             <div><input id="delai-paires" type="number" min="1" max="10" step="1" value="5" aria-describedby="unite-paires" required> <span id="unite-paires">secondes</span></div>
           </div>
         </div>
-        <label class="reglage-son"><input type="checkbox" id="son-revelation"> Jouer un son à chaque révélation</label>
-        <div class="reglages-audio" id="reglages-audio" hidden>
-          <label for="fichier-son">Son personnalisé (facultatif)</label>
+        <div class="reglages-audio">
+          <label for="fichier-son">Son de suspense (facultatif)</label>
           <input id="fichier-son" type="file" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg">
-          <button type="button" class="pastille" id="ecouter-son">Écouter le son</button>
-          <p id="etat-son" role="status">Carillon intégré</p>
+          <button type="button" class="pastille" id="ecouter-son" disabled>Écouter le son</button>
+          <p id="etat-son" role="status">Aucun son sélectionné.</p>
         </div>
         <button type="submit" class="pastille">Enregistrer les réglages</button>
       </fieldset>
@@ -98,7 +97,7 @@
   </main>
     </div>
     </div>
-  <script src="js/tirage.js?v=projection-locale"></script>
+  <script src="js/tirage.js?v=son-suspense"></script>
     <script src="../shared/js/admin-nav.js"></script>
 </body>
 </html>

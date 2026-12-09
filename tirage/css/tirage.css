@@ -83,9 +83,7 @@ body { margin: 0; color: #12244a; background: #fbfbf9; min-height: 100vh; line-h
 .delai-tirage span { font-size: .9rem; }
 .parametres-tirage input[type="number"] { width: 4rem; padding: .35rem .5rem; border: 1px solid #9fb0c8; border-radius: .4rem; font: inherit; color: inherit; }
 .parametres-tirage input { accent-color: #0f2347; }
-.reglage-son { display: flex; align-items: center; gap: .5rem; }
-.reglage-son input { flex: none; margin: 0; }
-.reglages-audio:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; min-width: 0; }
+.reglages-audio { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; min-width: 0; }
 .reglages-audio input { max-width: 100%; font: inherit; }
 #etat-son { margin: 0; flex-basis: 100%; overflow-wrap: anywhere; }
 #btn-auto { justify-self: start; }

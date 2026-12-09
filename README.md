@@ -84,7 +84,7 @@ La configuration modèle utilise le port MySQL habituel. Pour une installation l
 ## Conduire le tirage
 
 1. Dans `/tirage/`, vérifier les effectifs et la capacité de chaque option. Régler de **1 à 10 secondes** le délai de révélation et le délai entre deux paires.
-2. Choisir le son dans le pupitre avant de lancer. Le carillon est intégré et un fichier MP3, WAV ou OGG peut le remplacer. Le son sort de la machine du pupitre.
+2. Choisir éventuellement un son de suspense MP3, WAV ou OGG dans le pupitre. Il joue dès l’apparition du filleul et s’arrête à la révélation de son parrain ou de sa marraine. Le son sort de la machine du pupitre.
 3. Lancer en manuel ou en automatique. Au lancement, choisir **Lancer et ouvrir la projection** ou **Lancer sans projection**. En mode automatique, le pupitre enchaîne jusqu’à la clôture. Garder l’onglet du pupitre ouvert.
 4. Pour reprendre, rouvrir le pupitre. Pour effacer les associations INF ou TR, choisir l’option et saisir le mot de passe admin en vigueur. La remise à zéro conserve les inscriptions et les associations de l’autre option.
 
